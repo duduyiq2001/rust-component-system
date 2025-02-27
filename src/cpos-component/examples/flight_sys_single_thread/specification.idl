@@ -1,0 +1,152 @@
+/** 
+ * airplane.camkes
+ *
+ * Demonstrates an AirDataSensor (passive),
+ * an ElevatorActuator (passive),
+ * plus two active components: FlightController (autopilot) and ManualControls.
+ *
+ * Both active components call into ElevatorActuator, illustrating concurrency 
+ * and resource contention for the same actuator.
+ **/
+
+ // no events so far
+
+facet AirDataSensorInterface{
+    //shared dataport
+    dataport buf_f32 alt_buf;
+    // stands for 4 bytes
+    dataport buf_f32 air_buf;
+}
+
+component AirDataSensor {
+    // define stored attributes
+    // potentially change into an array of three floating point numbers
+    // and then send to flight controller as stream
+    attribute f32 altitude;
+    attribute f32 airspeed;
+    provides AirDataSensorInterface sensor_if;
+    // sensor actively put data on dataport
+    active;
+     configuration {
+        altitude = 0.0;
+        airspeed = 0.0;
+    }
+   
+}
+
+facet ElevatorActuatorInterface{
+    //stored procedures
+    f32 get_angle();
+    result<(),u8> raise(f32 degree);
+    result<(),u8> lower(f32 degree);
+   
+}
+
+component ElevatorActuator {
+    //define stored attributes
+    attribute f32 angle;
+    // controller for angle
+    provides ElevatorActuatorInterface actuator_if;
+    
+    active;
+    configuration {
+       angle = 0.0;
+    }
+}
+
+faucet FlightControllerInterface{
+    u8 get_rate();
+    result<(),u8> mut set_rate(u8 rate);
+    // bool if_display();
+    result<(),u8> mut set_if_display(bool flag);
+}
+
+faucet FlightDisplayInterface{
+    // 30 word limit per message
+    // indicating an array
+    // maybe set a stream mechanism?
+    
+    dataport buf_char_30 message_buf;
+}
+
+component FlightController {
+
+    // attributes
+
+    // setting rate for data collection
+    attribute u8 rate;
+    // whether the flight controller sends live data feed for 
+    // display
+    attribute bool if_display; 
+
+    // Uses sensor data for autopilot computations
+    uses AirDataSensorInterface sensor;
+
+    // Also uses the elevator actuator to command pitch
+    uses ElevatorActuatorInterface actuator;
+
+    // Provides an interface to configure autopilot (optional)
+    provides FlightControllerInterface fc_if;
+
+    // provides a displayer interface
+    provides FlightDisplayInterface fd_if;
+
+    // Active (has its own main thread/control loop)
+    control;
+
+    configuration {
+       rate = 5;
+       if_display = true;
+    }
+}
+
+component ManualControls {
+    // The pilot’s manual controls also call the elevator actuator
+    // (no separate interface required, just a 'uses' on ElevatorActuatorInterface)
+    attribute BufFileWriter outstream; 
+
+    uses ElevatorActuatorInterface actuator;
+
+    uses FlightDisplayInterface display;
+
+    uses FlightControllerInterface control;
+
+    // Active (has its own main loop to read pilot input and set elevator angle)
+    control;
+}
+
+assembly {
+    composition {
+        component AirDataSensor    sensor_inst;
+        component ElevatorActuator actuator_inst;
+        component FlightController fc_inst;
+        component ManualControls   manual_inst;
+
+        // FlightController <-- AirDataSensor
+        connection ShareData sensor_conn
+            (from sensor_inst.sensor_if 
+            to fc_inst.sensor );
+
+        // FlightController --> ElevatorActuator
+        connection RPC actuator_conn_fc
+            (from fc_inst.actuator
+            to actuator_inst.actuator_if 
+            );
+
+        // ManualControls --> ElevatorActuator
+        connection RPC actuator_conn_manual
+            (from manual_inst.actuator to 
+             actuator_inst.actuator_if 
+         );
+
+       // ManualControls <-- FlightController
+        connection ShareData display
+            (from fc_inst.fd_if 
+            to manual_inst.display);
+    
+    // ManualControls --> FlightController
+        connection RPC control
+            (from manual_inst.control
+            to   fc_inst.fc_if);
+    }
+}

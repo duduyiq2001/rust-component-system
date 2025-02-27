@@ -1,0 +1,11 @@
+[package]
+name = "component_core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# (Any dependencies your core library needs)
+
+[lib]
+name = "component_core"
+path = "src/lib.rs"

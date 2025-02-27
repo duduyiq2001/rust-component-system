@@ -1,0 +1,148 @@
+
+/**
+ * Procedure Call is implemented as an abstraction over a bidirectional dataport,
+ * in which:
+ *  1. the requestor component makes a request through a stub function
+ *  2. each stub function makes it call the Procedure call Manager, sending over the
+ *  function index and an array storing the parameters
+ *  3. the Procedure call Manager takes the request to the server side Client Handler
+ *  4. The client handler parses the request and execute the procedure
+ *  5. The client handler returns the result to the requestor
+ */
+
+use super::DataPort::{ DataPort, DataPortReader, DataPortWriter };
+
+// enum CallArgs {
+//     // For example, a procedure to add two numbers.
+//     Add { a: i32, b: i32 },
+//     // Another procedure to greet a user.
+//     Greet { name: String },
+//     // More procedures can be added here.
+//     None, IS_REQUIRED !!!!!! for initial values
+// }
+// marker traits
+/**
+ * defined by server class
+ */
+pub trait CallArgs {}
+// // The result of a procedure call can be defined using another enum.
+// enum ProcedureResult {
+//     Sum(Result<i32,u8>),
+//     Greeting(Result<String, u8>),
+//     // If a procedure doesn't produce a result, you might have a unit variant.
+//     None, IS_REQUIRED !!!!!! for initial values
+//
+// }
+
+pub trait ReturnArgs {}
+
+// type DataPortId = u32;
+// type PortWritterMapping = DashMap<DataPortId, DataPortWriter>;
+/**
+ * one stub Manager only for one server
+ */
+pub struct StubManager<T: CallArgs, R: ReturnArgs> {
+    writechannel: DataPortWriter<T>,
+    readchannel: DataPortReader<R>,
+}
+
+pub trait StubManagerTrait<T: CallArgs, R: ReturnArgs> {
+    fn dispatch(callArgs: T) -> R;
+}
+
+impl<T: CallArgs, R: ReturnArgs> StubManager<T, R> {
+    pub fn new(args_port: &DataPort<T>, result_port: &DataPort<R>) -> Self {
+        Self {
+            writechannel: args_port.writer(),
+            readchannel: result_port.reader(),
+        }
+    }
+}
+
+// type PortReaderMapping = DashMap<DataPortId, DataPortReader>;
+/**
+ * client handler might need to listen to more than one client
+ */
+pub struct ClientHandler<T: CallArgs, R: ReturnArgs> {
+    readchannels: Vec<DataPortReader<T>>,
+    writechannels: Vec<DataPortWriter<R>>,
+}
+
+/**
+ * listen should check all dataport connections.
+ * which calls the according handler
+ * 
+
+ 
+ *
+ */
+pub trait ClientHandlerTrait<T: CallArgs, R: ReturnArgs> {
+    /**
+     * multiplexing over all readchannels,
+     * call handles on ready channels specifically
+     */
+    // idea: can also implement asynchronous dataport handling
+    // combined with queuing
+    // // Create the channel (multiple producers, single consumer)
+    // let (tx, rx) = mpsc::channel();
+    // needs more advanced dataport : asyncdataport?
+    fn listen(&self);
+    fn handle(reader: &DataPortReader<T>, writer: &DataPortWriter<R>) {
+        // match on reader
+        // call according functions
+        // write back
+    }
+}
+
+/**
+ *
+ */
+impl<T: CallArgs, R: ReturnArgs> ClientHandler<T, R> {
+    pub fn new() -> Self {
+        Self {
+            readchannels: Vec::<DataPortReader<T>>::new(),
+            writechannels: Vec::<DataPortWriter<R>>::new(),
+        }
+    }
+    /**
+     * append a new pair of connections
+     */
+    fn add_connection(&mut self, args_port: &DataPort<T>, result_port: &DataPort<R>) {
+        self.writechannels.push(result_port.writer());
+        self.readchannels.push(args_port.reader());
+    }
+}
+
+impl<T: CallArgs, R: ReturnArgs> ClientHandlerTrait<T, R> for ClientHandler<T, R> {
+    fn listen(&self) {
+        let mut idx: usize = 0;
+        let length: usize = self.readchannels.len();
+        loop {
+            // move to next
+            idx = (idx + 1) % length;
+            if self.readchannels[idx].is_ready() {
+                Self::handle(&self.readchannels[idx], &self.writechannels[idx]);
+            }
+        }
+    }
+}
+
+/**
+ * default clientHandler implementation
+ */
+
+/**
+ * function to create both stub manager and client handler,
+ * factory pattern :: client connection factory
+ */
+
+pub fn create_new_manager<T: CallArgs, R: ReturnArgs>(
+    handler: &mut ClientHandler<T, R>,
+    parameter_port: &DataPort<T>,
+    result_port: &DataPort<R>
+) -> StubManager<T, R> {
+    // register new connections
+    handler.add_connection(&parameter_port, &result_port);
+    // create manager
+    StubManager::<T, R>::new(parameter_port, result_port)
+}
