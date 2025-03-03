@@ -1,3 +1,4 @@
+use crate::libs::{component::BasicComponent::BasicComponent, faucet::BasicFaucet::BasicFaucet};
 
 /**
  * Procedure Call is implemented as an abstraction over a bidirectional dataport,
@@ -24,7 +25,8 @@ use super::DataPort::{ DataPort, DataPortReader, DataPortWriter };
 /**
  * defined by server class
  */
-pub trait CallArgs {}
+
+pub trait CallArgs:Clone {}
 // // The result of a procedure call can be defined using another enum.
 // enum ProcedureResult {
 //     Sum(Result<i32,u8>),
@@ -34,7 +36,7 @@ pub trait CallArgs {}
 //
 // }
 
-pub trait ReturnArgs {}
+pub trait ReturnArgs:Clone {}
 
 // type DataPortId = u32;
 // type PortWritterMapping = DashMap<DataPortId, DataPortWriter>;
@@ -42,12 +44,12 @@ pub trait ReturnArgs {}
  * one stub Manager only for one server
  */
 pub struct StubManager<T: CallArgs, R: ReturnArgs> {
-    writechannel: DataPortWriter<T>,
-    readchannel: DataPortReader<R>,
+    pub writechannel: DataPortWriter<T>,
+    pub readchannel: DataPortReader<R>,
 }
 
 pub trait StubManagerTrait<T: CallArgs, R: ReturnArgs> {
-    fn dispatch(callArgs: T) -> R;
+    fn dispatch(&self,call_args: T) -> R;
 }
 
 impl<T: CallArgs, R: ReturnArgs> StubManager<T, R> {
@@ -64,8 +66,8 @@ impl<T: CallArgs, R: ReturnArgs> StubManager<T, R> {
  * client handler might need to listen to more than one client
  */
 pub struct ClientHandler<T: CallArgs, R: ReturnArgs> {
-    readchannels: Vec<DataPortReader<T>>,
-    writechannels: Vec<DataPortWriter<R>>,
+    pub readchannels: Vec<DataPortReader<T>>,
+    pub writechannels: Vec<DataPortWriter<R>>,
 }
 
 /**
@@ -76,7 +78,10 @@ pub struct ClientHandler<T: CallArgs, R: ReturnArgs> {
  
  *
  */
-pub trait ClientHandlerTrait<T: CallArgs, R: ReturnArgs> {
+pub trait ClientHandlerTrait<T: CallArgs, R: ReturnArgs, C:BasicComponent> {
+    fn handle(&mut self, reader: usize, writer: usize, parent: &mut C);
+}
+pub trait ClientListenerTrait<T: CallArgs, R: ReturnArgs>{
     /**
      * multiplexing over all readchannels,
      * call handles on ready channels specifically
@@ -86,18 +91,14 @@ pub trait ClientHandlerTrait<T: CallArgs, R: ReturnArgs> {
     // // Create the channel (multiple producers, single consumer)
     // let (tx, rx) = mpsc::channel();
     // needs more advanced dataport : asyncdataport?
-    fn listen(&self);
-    fn handle(reader: &DataPortReader<T>, writer: &DataPortWriter<R>) {
-        // match on reader
-        // call according functions
-        // write back
-    }
+    fn listen<F,C>(&mut self, handler:F, parent: &mut C)where F:FnMut(&mut Self, usize, usize, &mut C), C: BasicComponent;
+    
 }
 
 /**
  *
  */
-impl<T: CallArgs, R: ReturnArgs> ClientHandler<T, R> {
+impl <T: CallArgs, R: ReturnArgs> ClientHandler<T, R> {
     pub fn new() -> Self {
         Self {
             readchannels: Vec::<DataPortReader<T>>::new(),
@@ -111,21 +112,23 @@ impl<T: CallArgs, R: ReturnArgs> ClientHandler<T, R> {
         self.writechannels.push(result_port.writer());
         self.readchannels.push(args_port.reader());
     }
+
 }
 
-impl<T: CallArgs, R: ReturnArgs> ClientHandlerTrait<T, R> for ClientHandler<T, R> {
-    fn listen(&self) {
+impl<T: CallArgs, R: ReturnArgs> ClientListenerTrait<T, R> for ClientHandler<T, R> {
+    fn listen<F,C>(&mut self, mut handler:F, parent: &mut C)where F:FnMut(&mut Self, usize, usize, &mut C), C: BasicComponent, {
         let mut idx: usize = 0;
         let length: usize = self.readchannels.len();
         loop {
             // move to next
             idx = (idx + 1) % length;
             if self.readchannels[idx].is_ready() {
-                Self::handle(&self.readchannels[idx], &self.writechannels[idx]);
+                handler(self, idx, idx, parent);
             }
         }
     }
 }
+
 
 /**
  * default clientHandler implementation

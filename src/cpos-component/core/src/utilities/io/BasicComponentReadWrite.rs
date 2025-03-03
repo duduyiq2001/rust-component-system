@@ -5,7 +5,7 @@ use std::sync::RwLockReadGuard;
  */
 pub trait ComponentReader<T> {
     fn read_value(&self) -> Option<RwLockReadGuard<'_, T>>;
-    fn reset(&mut self);
+    fn reset(& self);
 }
 
 /**

@@ -83,8 +83,10 @@ impl<T> ComponentReader<T> for DataPortReader<T> {
     /**
     client handler needs to reset dataport after each read.
     */
-    fn reset(&mut self){
+    fn reset(&self){
         self.data_ready.store(false, Ordering::Release);
     }
 }
+
+
 // abstract the implementation with reader writer supertrait
