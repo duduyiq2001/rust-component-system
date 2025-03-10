@@ -3,7 +3,11 @@ use component_core::libs::component::{
     BasicComponent::BasicComponent,
 };
 use component_core::libs::context::Context::Context;
-use component_core::libs::connector::ProcedureCall::{ StubManager, ClientHandler };
+use component_core::libs::connector::ProcedureCall::{
+    ClientHandler,
+    ClientListenerTrait,
+    StubManager,
+};
 use component_core::libs::faucet::{ BasicFaucet::BasicFaucet, BasicStub::BasicStub };
 use component_core::libs::connector::ProcedureCall::{ CallArgs, ReturnArgs, ClientHandlerTrait };
 use component_core::libs::connector::DataPort::{ DataPortReader, DataPortWriter };
@@ -13,7 +17,7 @@ pub struct ElevatorActuator {
     angle: f32,
     actuator_if: ClientHandler<
         ElevatorActuatorInterfaceCallArgs,
-        ElevatorActuatorInterfaceResultArgs,
+        ElevatorActuatorInterfaceResultArgs
     >,
 }
 
@@ -22,7 +26,7 @@ pub struct ElevatorActuatorContext {
     pub angle: f32,
     pub actuator_if: ClientHandler<
         ElevatorActuatorInterfaceCallArgs,
-        ElevatorActuatorInterfaceResultArgs,
+        ElevatorActuatorInterfaceResultArgs
     >,
 }
 //faucet interfaces
@@ -32,7 +36,7 @@ trait ElevatorActuatorInterface: BasicFaucet {
     fn lower(&self, degree: f32) -> Result<(), u8>;
 }
 // faucet interface param types
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub enum ElevatorActuatorInterfaceCallArgs {
     GetAngle {},
     Raise {
@@ -41,14 +45,16 @@ pub enum ElevatorActuatorInterfaceCallArgs {
     Lower {
         degree: f32,
     },
+    #[default]
     None,
 }
-impl CallArgs for ElevatorActuatorInterfaceCallArgs{}
-#[derive(Clone)]
+impl CallArgs for ElevatorActuatorInterfaceCallArgs {}
+#[derive(Clone, Default)]
 pub enum ElevatorActuatorInterfaceResultArgs {
     GetAngle(f32),
     Raise(Result<(), u8>),
     Lower(Result<(), u8>),
+    #[default]
     None,
 }
 impl ReturnArgs for ElevatorActuatorInterfaceResultArgs {}
@@ -58,7 +64,7 @@ impl ReturnArgs for ElevatorActuatorInterfaceResultArgs {}
 
 impl Context for ElevatorActuatorContext {}
 
-impl  BasicFaucet for ElevatorActuator{}
+impl BasicFaucet for ElevatorActuator {}
 
 impl ElevatorActuatorInterface for ElevatorActuator {
     fn get_angle(&self) -> f32 {
@@ -73,11 +79,15 @@ impl ElevatorActuatorInterface for ElevatorActuator {
     }
 }
 
-impl ClientHandlerTrait<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs, ElevatorActuator>
+impl ClientHandlerTrait<
+    ElevatorActuatorInterfaceCallArgs,
+    ElevatorActuatorInterfaceResultArgs,
+    ElevatorActuator
+>
 for ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs> {
     fn handle(&mut self, reader: usize, writer: usize, parent: &mut ElevatorActuator) {
         // match on reader
-        
+
         let readerport = &self.readchannels[reader];
         let writerport = &self.writechannels[writer];
         match readerport.read_value() {
@@ -100,7 +110,7 @@ for ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceRe
                             ElevatorActuatorInterfaceResultArgs::Raise(parent.raise(degree))
                         );
                     }
-                    ElevatorActuatorInterfaceCallArgs::None =>{
+                    ElevatorActuatorInterfaceCallArgs::None => {
                         print!("None is called on dataport!")
                     }
                 }
@@ -109,8 +119,7 @@ for ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceRe
         };
         // call according functions
         // write back
-    
-}
+    }
 }
 
 impl BasicComponent for ElevatorActuator {}
@@ -118,20 +127,36 @@ impl ActiveComponent for ElevatorActuator {
     // curstom implementation
     fn run(&mut self) -> Result<(), u8> {
         print!("Actuator running!");
+
+        // // handle requests
+        // Move (take) the client handler out of self.
+        let mut handler = std::mem::take(&mut self.actuator_if);
+        // Now there is no borrow conflict because self.actuator_if has been moved.
+        handler.listen(
+            <ClientHandler<
+                ElevatorActuatorInterfaceCallArgs,
+                ElevatorActuatorInterfaceResultArgs
+            > as ClientHandlerTrait<
+                ElevatorActuatorInterfaceCallArgs,
+                ElevatorActuatorInterfaceResultArgs,
+                ElevatorActuator
+            >>::handle,
+            self // pass self as the mutable parent.
+        );
         Ok(())
     }
 }
 
 impl ElevatorActuator {
     pub fn initialize(context: ElevatorActuatorContext) -> Self {
-        
-        let inst =  ElevatorActuator {
+        let inst = ElevatorActuator {
             angle: context.angle,
             actuator_if: context.actuator_if,
         };
-       
-        
+
         inst
-        
     }
 }
+// leader follower
+// each thread has its own partition of dataport
+// queuing requests

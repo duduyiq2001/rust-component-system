@@ -1,6 +1,6 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
-pub static TIME: AtomicU128 = AtomicU128::new(0);
+pub static TIME: AtomicU64 = AtomicU64::new(0);
 
 /// A helper function to increment the time.
 pub fn increment_time() {
@@ -8,6 +8,6 @@ pub fn increment_time() {
 }
 
 /// A helper function to get the current time.
-pub fn current_time() -> u128 {
+pub fn current_time() -> u64 {
     TIME.load(Ordering::SeqCst)
 }
