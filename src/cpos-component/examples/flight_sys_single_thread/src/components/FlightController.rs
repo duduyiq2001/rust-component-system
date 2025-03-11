@@ -6,6 +6,7 @@ use component_core::libs::context::Context::Context;
 use component_core::libs::connector::ProcedureCall::{
     ClientHandler,
     ClientHandlerTrait,
+    ClientListenerTrait,
     StubManager,
     StubManagerTrait,
 };
@@ -15,10 +16,12 @@ use crate::components::ElevatorActuator::{
     ElevatorActuatorInterfaceCallArgs,
     ElevatorActuatorInterfaceResultArgs,
 };
+use crate::helpers::utilities::current_time;
 use component_core::libs::connector::ProcedureCall::{ CallArgs, ReturnArgs };
 use component_core::utilities::io::BasicComponentReadWrite::ComponentReader;
 use component_core::utilities::io::BasicComponentReadWrite::ComponentWriter;
 use super::ElevatorActuator::ElevatorActuatorContext;
+use crate::helpers::conversion::string_to_fixed_array;
 
 // attribute struct
 
@@ -51,7 +54,7 @@ trait FlightControllerInterface: BasicFaucet {
     fn get_rate(&self) -> u8;
     fn set_rate(&mut self, rate: u8) -> Result<(), u8>;
     // bool if_display();
-    fn set_if_display(&self, flag: bool) -> Result<(), u8>;
+    fn set_if_display(&mut self, flag: bool) -> Result<(), u8>;
 }
 // faucet interface param types
 #[derive(Clone, Default)]
@@ -99,40 +102,20 @@ impl<'a> Context for FlightControllerContext<'a> {}
 
 impl BasicComponent for FlightController {}
 
-impl ActiveComponent for FlightController {
-    fn run(&mut self) -> Result<(), u8> {
-        println!("FlightController running!");
-        // application implemenatations
-        // // handle requests
-        // Move (take) the client handler out of self.
-        let mut handler = std::mem::take(&mut self.fc_if);
-        // Now there is no borrow conflict because self.actuator_if has been moved.
-        handler.listen(
-            <ClientHandler<
-                FlightControllerInterfaceCallArgs,
-                FlightControllerInterfaceResultArgs
-            > as ClientHandlerTrait<
-                FlightControllerInterfaceCallArgs,
-                FlightControllerInterfaceResultArgs,
-                FlightController
-            >>::handle,
-            self // pass self as the mutable parent.
-        );
 
-        Ok(())
-    }
-}
 // Faucet implementations
 impl BasicFaucet for FlightController {}
 impl FlightControllerInterface for FlightController {
     fn get_rate(&self) -> u8 {
-        0
+        self.rate
     }
     fn set_rate(&mut self, rate: u8) -> Result<(), u8> {
+        self.rate = rate;
         Ok(())
     }
     // bool if_display();
-    fn set_if_display(&self, flag: bool) -> Result<(), u8> {
+    fn set_if_display(&mut self, flag: bool) -> Result<(), u8> {
+        self.if_display = flag;
         Ok(())
     }
 }
@@ -192,6 +175,7 @@ for StubManager<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResu
                 self.writechannel.write_value(call_args);
                 // wait for results
                 print!("waiting for response from elevatoractuator");
+                // we disable blocked waiting for single thread context
                 while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
@@ -206,6 +190,7 @@ for StubManager<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResu
                         ElevatorActuatorInterfaceResultArgs::None
                     }
                 } else {
+                    // for single thread we can just return a default value
                     eprint!("reading empty result type");
                     ElevatorActuatorInterfaceResultArgs::None
                 }
@@ -293,7 +278,30 @@ impl ElevatorActuatorInterfaceStub for FlightController {
         }
     }
 }
+impl ActiveComponent for FlightController {
+    fn run(&mut self) -> Result<(), u8> {
+        println!("FlightController running!");
+        // application implemenatations
+        // // handle requests
+        // Move (take) the client handler out of self.
+        let mut handler:ClientHandler<FlightControllerInterfaceCallArgs, FlightControllerInterfaceResultArgs> = std::mem::take(&mut self.fc_if);
+        // Now there is no borrow conflict because self.actuator_if has been moved.
+        handler.listen(
+            <ClientHandler<
+                FlightControllerInterfaceCallArgs,
+                FlightControllerInterfaceResultArgs
+            > as ClientHandlerTrait<
+                FlightControllerInterfaceCallArgs,
+                FlightControllerInterfaceResultArgs,
+                FlightController
+            >>::handle,
+            self // pass self as the mutable parent.
+        );
+        self.update();
 
+        Ok(())
+    }
+}
 impl FlightController {
     pub fn initialize(context: FlightControllerContext) -> Self {
         FlightController {
@@ -314,12 +322,67 @@ impl FlightController {
     /**
      ** user custom helper functions
      */
+    const ADJUST_RATE:f32 = 0.1;
+    const UNIT_INTERVAL:u8 = 30;
     fn update(&mut self) {
-        // fetch angle and speed from datasensor
+        // fetch altitude and speed from datasensor
+        let mut ideal_angle:f32 = 0.0;
+        let mut current_speed:Option<f32> = None;
+        let mut current_altitude:Option<f32> = None;    
+        if let Some(altitude) = self.sensor.alt_buf_reader.read_value(){
+            current_altitude = Some(*altitude);
+            if let Some(airspeed) = self.sensor.air_buf_reader.read_value(){
+                current_speed = Some(*airspeed);
+                ideal_angle += *altitude + *airspeed;
+                // fetch current angle
+            }
+            else{
+                ideal_angle += *altitude;
+            }
+        }
+
+        // get current angle
+        let current_angle = self.get_angle();
+        /**
+         * sending the current information to the manual controller,
+         * determined by rate and the flag
+         */
+        // get current time
+        let current_time = current_time();
+
+        if self.if_display && (current_time%(Self::UNIT_INTERVAL/self.rate) as u64) == 0{
+        self.send(current_speed,current_altitude,current_angle);
+        }
+        // get adjusted rate
+        let adjusted_angle = (ideal_angle-current_angle)*Self::ADJUST_RATE;
+        // update angle
+        self.raise(adjusted_angle);
+
 
     }
 
-    fn send(&self) {
-        value(self.altitute);
+
+/** sending the data to client */
+    fn send(&self, current_speed:Option<f32>, current_alt:Option<f32>, current_angle:f32) {
+
+    // We reserve exactly 7 characters for speed and altitude,
+    // and 5 for the angle. For a Copy type (like f32), we format with one decimal.
+    // If the value is not available, we print "unknown" (which we right-align into 7 characters).
+    let speed_str = match current_speed {
+        Some(s) => format!("{:>7.1}", s),
+        None    => format!("{:>7}", "unknown"),
+    };
+    let alt_str = match current_alt {
+        Some(a) => format!("{:>7.1}", a),
+        None    => format!("{:>7}", "unknown"),
+    };
+    let angle_str = format!("{:>5.1}", current_angle);
+    
+    // Now we build a message with labels. The fixed parts ("V:", " A:", " R:") add up to 2 + 3 + 3 = 8 characters.
+    // Total length = 8 + 7 + 7 + 5 = 27 characters, which is under 30.
+    let message = format!("V:{} A:{} R:{}", speed_str, alt_str, angle_str);
+    
+    // Send the message to messagebuf
+    self.fd_if.message_buf.write_value(string_to_fixed_array(&message));
     }
 }

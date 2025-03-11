@@ -56,13 +56,6 @@ pub struct ManualControlsContext<'a> {
 impl<'a> Context for ManualControlsContext<'a> {}
 
 impl BasicComponent for ManualControls {}
-impl ActiveComponent for ManualControls {
-    // curstom implementation
-    fn run(&mut self) -> Result<(), u8> {
-        print!("Manual Control running!");
-        Ok(())
-    }
-}
 
 
 // stub implementations
@@ -223,5 +216,13 @@ impl ManualControls {
             },
             control: context.control,
         }
+    }
+}
+
+impl ActiveComponent for ManualControls {
+    // curstom implementation
+    fn run(&mut self) -> Result<(), u8> {
+        print!("Manual Control running!");
+        Ok(())
     }
 }
