@@ -1,29 +1,26 @@
+use std::default;
+
 use component_core::libs::component::{
-    ActiveComponent::ActiveComponent,
-    BasicComponent::BasicComponent,
+    ActiveComponent::ActiveComponent, BasicComponent::BasicComponent,
 };
+use component_core::libs::connector::DataPort::{DataPortReader, DataPortWriter};
+use component_core::libs::connector::ProcedureCall::{CallArgs, ClientHandlerTrait, ReturnArgs};
+use component_core::libs::connector::ProcedureCall::{ClientHandler, StubManager};
 use component_core::libs::context::Context::Context;
-use component_core::libs::connector::ProcedureCall::{ StubManager, ClientHandler };
-use component_core::libs::faucet::{ BasicFaucet::BasicFaucet, BasicStub::BasicStub };
-use component_core::libs::connector::ProcedureCall::{ CallArgs, ReturnArgs, ClientHandlerTrait };
-use component_core::libs::connector::DataPort::{ DataPortReader, DataPortWriter };
-use component_core::utilities::io::BasicComponentReadWrite::{ ComponentReader, ComponentWriter };
+use component_core::libs::faucet::{BasicFaucet::BasicFaucet, BasicStub::BasicStub};
+use component_core::utilities::io::BasicComponentReadWrite::{ComponentReader, ComponentWriter};
 //attribute struct
 pub struct ElevatorActuator {
     angle: f32,
-    actuator_if: ClientHandler<
-        ElevatorActuatorInterfaceCallArgs,
-        ElevatorActuatorInterfaceResultArgs,
-    >,
+    actuator_if:
+        ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs>,
 }
 
 // context generated for the airsensor
 pub struct ElevatorActuatorContext {
     pub angle: f32,
-    pub actuator_if: ClientHandler<
-        ElevatorActuatorInterfaceCallArgs,
-        ElevatorActuatorInterfaceResultArgs,
-    >,
+    pub actuator_if:
+        ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs>,
 }
 //faucet interfaces
 trait ElevatorActuatorInterface: BasicFaucet {
@@ -32,7 +29,7 @@ trait ElevatorActuatorInterface: BasicFaucet {
     fn lower(&self, degree: f32) -> Result<(), u8>;
 }
 // faucet interface param types
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub enum ElevatorActuatorInterfaceCallArgs {
     GetAngle {},
     Raise {
@@ -41,14 +38,16 @@ pub enum ElevatorActuatorInterfaceCallArgs {
     Lower {
         degree: f32,
     },
+    #[default]
     None,
 }
-impl CallArgs for ElevatorActuatorInterfaceCallArgs{}
-#[derive(Clone)]
+impl CallArgs for ElevatorActuatorInterfaceCallArgs {}
+#[derive(Clone, Default)]
 pub enum ElevatorActuatorInterfaceResultArgs {
     GetAngle(f32),
     Raise(Result<(), u8>),
     Lower(Result<(), u8>),
+    #[default]
     None,
 }
 impl ReturnArgs for ElevatorActuatorInterfaceResultArgs {}
@@ -58,7 +57,7 @@ impl ReturnArgs for ElevatorActuatorInterfaceResultArgs {}
 
 impl Context for ElevatorActuatorContext {}
 
-impl  BasicFaucet for ElevatorActuator{}
+impl BasicFaucet for ElevatorActuator {}
 
 impl ElevatorActuatorInterface for ElevatorActuator {
     fn get_angle(&self) -> f32 {
@@ -73,11 +72,16 @@ impl ElevatorActuatorInterface for ElevatorActuator {
     }
 }
 
-impl ClientHandlerTrait<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs, ElevatorActuator>
-for ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs> {
+impl
+    ClientHandlerTrait<
+        ElevatorActuatorInterfaceCallArgs,
+        ElevatorActuatorInterfaceResultArgs,
+        ElevatorActuator,
+    > for ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs>
+{
     fn handle(&mut self, reader: usize, writer: usize, parent: &mut ElevatorActuator) {
         // match on reader
-        
+
         let readerport = &self.readchannels[reader];
         let writerport = &self.writechannels[writer];
         match readerport.read_value() {
@@ -86,31 +90,32 @@ for ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceRe
                 match *guard {
                     ElevatorActuatorInterfaceCallArgs::GetAngle {} => {
                         // call method
-                        writerport.write_value(
-                            ElevatorActuatorInterfaceResultArgs::GetAngle(parent.get_angle())
-                        );
+                        writerport.write_value(ElevatorActuatorInterfaceResultArgs::GetAngle(
+                            parent.get_angle(),
+                        ));
                     }
                     ElevatorActuatorInterfaceCallArgs::Lower { degree } => {
-                        writerport.write_value(
-                            ElevatorActuatorInterfaceResultArgs::Lower(parent.lower(degree))
-                        );
+                        writerport.write_value(ElevatorActuatorInterfaceResultArgs::Lower(
+                            parent.lower(degree),
+                        ));
                     }
                     ElevatorActuatorInterfaceCallArgs::Raise { degree } => {
-                        writerport.write_value(
-                            ElevatorActuatorInterfaceResultArgs::Raise(parent.raise(degree))
-                        );
+                        writerport.write_value(ElevatorActuatorInterfaceResultArgs::Raise(
+                            parent.raise(degree),
+                        ));
                     }
-                    ElevatorActuatorInterfaceCallArgs::None =>{
+                    ElevatorActuatorInterfaceCallArgs::None => {
                         print!("None is called on dataport!")
                     }
                 }
             }
-            None => { print!("reading empty port actuator if!") }
+            None => {
+                print!("reading empty port actuator if!")
+            }
         };
         // call according functions
         // write back
-    
-}
+    }
 }
 
 impl BasicComponent for ElevatorActuator {}
@@ -124,14 +129,11 @@ impl ActiveComponent for ElevatorActuator {
 
 impl ElevatorActuator {
     pub fn initialize(context: ElevatorActuatorContext) -> Self {
-        
-        let inst =  ElevatorActuator {
+        let inst = ElevatorActuator {
             angle: context.angle,
             actuator_if: context.actuator_if,
         };
-       
-        
+
         inst
-        
     }
 }

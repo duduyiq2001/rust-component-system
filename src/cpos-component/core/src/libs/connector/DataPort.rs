@@ -1,12 +1,12 @@
 /*
-  Dataport facilitates inter component communication through 
-  Shared Memory
+ Dataport facilitates inter component communication through
+ Shared Memory
 
- */
+*/
 // buffered dataport vs non buffered?
-use std::sync::{ Arc, RwLock, RwLockReadGuard };
-use std::sync::atomic::{ AtomicBool, Ordering };
-use crate::utilities::io::BasicComponentReadWrite::{ ComponentReader, ComponentWriter };
+use crate::utilities::io::BasicComponentReadWrite::{ComponentReader, ComponentWriter};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, RwLock, RwLockReadGuard};
 
 /// A simple single-writer, multi-reader shared dataport
 pub struct DataPort<T> {
@@ -47,12 +47,16 @@ pub struct DataPortWriter<T> {
 
 impl<T> ComponentWriter<T> for DataPortWriter<T> {
     fn write_value(&self, new_data: T) {
-        if let Ok(mut guard) = self.inner.write() {
-            *guard = new_data;
-            self.data_ready.store(true, Ordering::Release);
+        if !self.data_ready.load(Ordering::Release) {
+            if let Ok(mut guard) = self.inner.write() {
+                *guard = new_data;
+                self.data_ready.store(true, Ordering::Release);
+            } else {
+                // Handle lock poisoning, etc.
+                panic!("write lock error");
+            }
         } else {
-            // Handle lock poisoning, etc.
-            panic!("write lock error");
+            eprint!("data can not be written to!");
         }
     }
 }
@@ -83,10 +87,9 @@ impl<T> ComponentReader<T> for DataPortReader<T> {
     /**
     client handler needs to reset dataport after each read.
     */
-    fn reset(&self){
+    fn reset(&self) {
         self.data_ready.store(false, Ordering::Release);
     }
 }
-
 
 // abstract the implementation with reader writer supertrait

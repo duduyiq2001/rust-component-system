@@ -1,30 +1,21 @@
 mod components;
 use crate::components::{
-    AirDataSensor::AirDataSensor,
-    AirDataSensor::AirDataSensorContext,
-    ElevatorActuator::ElevatorActuator,
-    ElevatorActuator::ElevatorActuatorContext,
+    AirDataSensor::AirDataSensor, AirDataSensor::AirDataSensorContext,
+    ElevatorActuator::ElevatorActuator, ElevatorActuator::ElevatorActuatorContext,
     ElevatorActuator::ElevatorActuatorInterfaceCallArgs,
-    ElevatorActuator::ElevatorActuatorInterfaceResultArgs,
-    FlightController::FlightController,
-    FlightController::FlightControllerContext,
-    FlightController::FlightControllerInterfaceResultArgs,
-    FlightController::FlightControllerInterfaceCallArgs,
-    ManualControls::ManualControls,
+    ElevatorActuator::ElevatorActuatorInterfaceResultArgs, FlightController::FlightController,
+    FlightController::FlightControllerContext, FlightController::FlightControllerInterfaceCallArgs,
+    FlightController::FlightControllerInterfaceResultArgs, ManualControls::ManualControls,
     ManualControls::ManualControlsContext,
 };
-use component_core::libs::connector::DataPort::{ DataPort, DataPortReader, DataPortWriter };
+use component_core::libs::connector::DataPort::{DataPort, DataPortReader, DataPortWriter};
 use component_core::libs::connector::ProcedureCall::{
-    ClientHandler,
-    StubManager,
-    CallArgs,
-    ReturnArgs,
-    create_new_manager,
+    create_new_manager, CallArgs, ClientHandler, ReturnArgs, StubManager,
 };
 
+use component_core::utilities::deployer::AsyncSingleThreadDeployer::AsyncSingleThreadDeployer;
 use component_core::utilities::deployer::{
-    SingleThreadDeployer::SingleThreadDeployer,
-    BasicDeployer::BasicDeployer,
+    BasicDeployer::BasicDeployer, SingleThreadDeployer::SingleThreadDeployer,
 };
 
 fn main() {
@@ -35,10 +26,8 @@ fn main() {
      * note naming connection for all dataport connections or rpc connections:
      * instance_name_connector_name
      */
-
     // all dataports
     // FlightController <-- AirDataSensor
-
     let sensor_inst_alt_buf: DataPort<f32> = DataPort::<f32>::new(0.0);
     let sensor_inst_air_buf: DataPort<f32> = DataPort::<f32>::new(0.0);
     // ManualControls <-- FlightController
@@ -52,7 +41,7 @@ fn main() {
     // name_of_the_interface_handler
     let mut actuator_if_handler = ClientHandler::<
         ElevatorActuatorInterfaceCallArgs,
-        ElevatorActuatorInterfaceResultArgs
+        ElevatorActuatorInterfaceResultArgs,
     >::new();
     // FlightController --> ElevatorActuator
     // DataPorts   connectionname_port
@@ -60,43 +49,54 @@ fn main() {
         DataPort::<ElevatorActuatorInterfaceCallArgs>::new(ElevatorActuatorInterfaceCallArgs::None);
     let actuator_conn_fc_result_port: DataPort<ElevatorActuatorInterfaceResultArgs> =
         DataPort::<ElevatorActuatorInterfaceResultArgs>::new(
-            ElevatorActuatorInterfaceResultArgs::None
+            ElevatorActuatorInterfaceResultArgs::None,
         );
 
     // connection_name
     let actuator_conn_fc = create_new_manager::<
         ElevatorActuatorInterfaceCallArgs,
-        ElevatorActuatorInterfaceResultArgs
-    >(&mut actuator_if_handler, &actuator_conn_fc_param_port, &actuator_conn_fc_result_port);
+        ElevatorActuatorInterfaceResultArgs,
+    >(
+        &mut actuator_if_handler,
+        &actuator_conn_fc_param_port,
+        &actuator_conn_fc_result_port,
+    );
     // ManualControls --> ElevatorActuator
     let actuator_conn_manual_param_port: DataPort<ElevatorActuatorInterfaceCallArgs> =
         DataPort::<ElevatorActuatorInterfaceCallArgs>::new(ElevatorActuatorInterfaceCallArgs::None);
     let actuator_conn_manual_result_port: DataPort<ElevatorActuatorInterfaceResultArgs> =
         DataPort::<ElevatorActuatorInterfaceResultArgs>::new(
-            ElevatorActuatorInterfaceResultArgs::None
+            ElevatorActuatorInterfaceResultArgs::None,
         );
     // connection_name
     let actuator_conn_manual = create_new_manager::<
         ElevatorActuatorInterfaceCallArgs,
-        ElevatorActuatorInterfaceResultArgs
-    >(&mut actuator_if_handler, &actuator_conn_fc_param_port, &actuator_conn_fc_result_port);
+        ElevatorActuatorInterfaceResultArgs,
+    >(
+        &mut actuator_if_handler,
+        &actuator_conn_fc_param_port,
+        &actuator_conn_fc_result_port,
+    );
     // FlightControllerInterface
 
     // name_of_the_interface_handler
     let mut fc_if_handler = ClientHandler::<
         FlightControllerInterfaceCallArgs,
-        FlightControllerInterfaceResultArgs
+        FlightControllerInterfaceResultArgs,
     >::new();
     // ManualControls --> FlightController
     // DataPorts   connectionname_port\
-    let control_param_port = DataPort::<FlightControllerInterfaceCallArgs>::new(
-        FlightControllerInterfaceCallArgs::None
-    );
+    let control_param_port =
+        DataPort::<FlightControllerInterfaceCallArgs>::new(FlightControllerInterfaceCallArgs::None);
     let control_result_port = DataPort::<FlightControllerInterfaceResultArgs>::new(
-        FlightControllerInterfaceResultArgs::None
+        FlightControllerInterfaceResultArgs::None,
     );
     // name of the connection
-    let control = create_new_manager(&mut fc_if_handler, &control_param_port, &control_result_port);
+    let control = create_new_manager(
+        &mut fc_if_handler,
+        &control_param_port,
+        &control_result_port,
+    );
 
     // create all context
     let sensor_inst_context = AirDataSensorContext {
@@ -139,11 +139,11 @@ fn main() {
     // can load deployment config as well
 
     // deployment
-    let mut deployer = SingleThreadDeployer::new();
-    deployer.add_component(Box::new(sensor_inst));
-    deployer.add_component(Box::new(actuator_inst));
-    deployer.add_component(Box::new(fc_inst));
-    deployer.add_component(Box::new(manual_inst));
+    let mut deployer = AsyncSingleThreadDeployer::new();
+    deployer.add_sync_component(Box::new(sensor_inst));
+    deployer.add_sync_component(Box::new(actuator_inst));
+    deployer.add_sync_component(Box::new(fc_inst));
+    deployer.add_async_component(Box::new(manual_inst));
     // deploy
     &mut deployer.deploy();
 }

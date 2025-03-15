@@ -100,7 +100,7 @@ component FlightController {
     }
 }
 
-component ManualControls {
+async component ManualControls {
     // The pilot’s manual controls also call the elevator actuator
     // (no separate interface required, just a 'uses' on ElevatorActuatorInterface)
     attribute BufFileWriter outstream; 
