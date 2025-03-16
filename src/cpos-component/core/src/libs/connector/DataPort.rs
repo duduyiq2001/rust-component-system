@@ -46,8 +46,12 @@ pub struct DataPortWriter<T> {
 }
 
 impl<T> ComponentWriter<T> for DataPortWriter<T> {
+    /**
+     * enforce that previous data has to be read,
+     * before new data can be written to
+     */
     fn write_value(&self, new_data: T) {
-        if !self.data_ready.load(Ordering::Release) {
+        if !self.data_ready.load(Ordering::Acquire) {
             if let Ok(mut guard) = self.inner.write() {
                 *guard = new_data;
                 self.data_ready.store(true, Ordering::Release);
@@ -61,6 +65,20 @@ impl<T> ComponentWriter<T> for DataPortWriter<T> {
     }
 }
 
+impl<T> DataPortWriter<T> {
+    /**
+     * every write will overwrite a previous value
+     */
+    pub fn write_value_overwrite(&self, new_data: T) {
+        if let Ok(mut guard) = self.inner.write() {
+            *guard = new_data;
+            self.data_ready.store(true, Ordering::Release);
+        } else {
+            // Handle lock poisoning, etc.
+            panic!("write lock error");
+        }
+    }
+}
 pub struct DataPortReader<T> {
     inner: Arc<RwLock<T>>,
     data_ready: Arc<AtomicBool>,

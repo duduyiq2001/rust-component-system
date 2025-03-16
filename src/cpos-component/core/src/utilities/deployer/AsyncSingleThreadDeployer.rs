@@ -1,7 +1,10 @@
 use super::BasicDeployer::BasicDeployer;
 use crate::libs::component::ActiveComponent::{ActiveComponent, AsyncActiveComponent};
 use std::sync::Arc;
+use std::{thread, time};
 use tokio::spawn;
+
+const TWO_SECOND: time::Duration = time::Duration::from_millis(10);
 
 pub struct AsyncSingleThreadDeployer {
     // Synchronous components
@@ -54,6 +57,8 @@ impl BasicDeployer for AsyncSingleThreadDeployer {
                 let _ = component.async_run();
             }
             idx = (idx + 1) % length;
+            // sleep for two seconds
+            thread::sleep(TWO_SECOND);
         }
     }
 }

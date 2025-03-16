@@ -1,33 +1,26 @@
 use component_core::libs::component::{
-    ActiveComponent::ActiveComponent,
-    BasicComponent::BasicComponent,
+    ActiveComponent::ActiveComponent, BasicComponent::BasicComponent,
+};
+use component_core::libs::connector::DataPort::{DataPortReader, DataPortWriter};
+use component_core::libs::connector::ProcedureCall::{CallArgs, ClientHandlerTrait, ReturnArgs};
+use component_core::libs::connector::ProcedureCall::{
+    ClientHandler, ClientListenerTrait, StubManager,
 };
 use component_core::libs::context::Context::Context;
-use component_core::libs::connector::ProcedureCall::{
-    ClientHandler,
-    ClientListenerTrait,
-    StubManager,
-};
-use component_core::libs::faucet::{ BasicFaucet::BasicFaucet, BasicStub::BasicStub };
-use component_core::libs::connector::ProcedureCall::{ CallArgs, ReturnArgs, ClientHandlerTrait };
-use component_core::libs::connector::DataPort::{ DataPortReader, DataPortWriter };
-use component_core::utilities::io::BasicComponentReadWrite::{ ComponentReader, ComponentWriter };
+use component_core::libs::faucet::{BasicFaucet::BasicFaucet, BasicStub::BasicStub};
+use component_core::utilities::io::BasicComponentReadWrite::{ComponentReader, ComponentWriter};
 //attribute struct
 pub struct ElevatorActuator {
     angle: f32,
-    actuator_if: ClientHandler<
-        ElevatorActuatorInterfaceCallArgs,
-        ElevatorActuatorInterfaceResultArgs
-    >,
+    actuator_if:
+        ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs>,
 }
 
 // context generated for the airsensor
 pub struct ElevatorActuatorContext {
     pub angle: f32,
-    pub actuator_if: ClientHandler<
-        ElevatorActuatorInterfaceCallArgs,
-        ElevatorActuatorInterfaceResultArgs
-    >,
+    pub actuator_if:
+        ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs>,
 }
 //faucet interfaces
 trait ElevatorActuatorInterface: BasicFaucet {
@@ -79,12 +72,13 @@ impl ElevatorActuatorInterface for ElevatorActuator {
     }
 }
 
-impl ClientHandlerTrait<
-    ElevatorActuatorInterfaceCallArgs,
-    ElevatorActuatorInterfaceResultArgs,
-    ElevatorActuator
->
-for ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs> {
+impl
+    ClientHandlerTrait<
+        ElevatorActuatorInterfaceCallArgs,
+        ElevatorActuatorInterfaceResultArgs,
+        ElevatorActuator,
+    > for ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs>
+{
     fn handle(&mut self, reader: usize, writer: usize, parent: &mut ElevatorActuator) {
         // match on reader
 
@@ -96,27 +90,31 @@ for ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceRe
                 match *guard {
                     ElevatorActuatorInterfaceCallArgs::GetAngle {} => {
                         // call method
-                        writerport.write_value(
-                            ElevatorActuatorInterfaceResultArgs::GetAngle(parent.get_angle())
-                        );
+                        writerport.write_value(ElevatorActuatorInterfaceResultArgs::GetAngle(
+                            parent.get_angle(),
+                        ));
                     }
                     ElevatorActuatorInterfaceCallArgs::Lower { degree } => {
-                        writerport.write_value(
-                            ElevatorActuatorInterfaceResultArgs::Lower(parent.lower(degree))
-                        );
+                        writerport.write_value(ElevatorActuatorInterfaceResultArgs::Lower(
+                            parent.lower(degree),
+                        ));
                     }
                     ElevatorActuatorInterfaceCallArgs::Raise { degree } => {
-                        writerport.write_value(
-                            ElevatorActuatorInterfaceResultArgs::Raise(parent.raise(degree))
-                        );
+                        writerport.write_value(ElevatorActuatorInterfaceResultArgs::Raise(
+                            parent.raise(degree),
+                        ));
                     }
                     ElevatorActuatorInterfaceCallArgs::None => {
-                        print!("None is called on dataport!")
+                        eprint!("None is called on dataport!")
                     }
                 }
             }
-            None => { print!("reading empty port actuator if!") }
+            None => {
+                eprint!("reading empty port actuator if!")
+            }
         };
+        //clear
+        readerport.reset();
         // call according functions
         // write back
     }

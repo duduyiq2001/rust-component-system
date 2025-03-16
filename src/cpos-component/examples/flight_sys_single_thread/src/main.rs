@@ -19,8 +19,8 @@ use component_core::utilities::deployer::{
     AsyncSingleThreadDeployer::AsyncSingleThreadDeployer, BasicDeployer::BasicDeployer,
 };
 use tokio;
-
-fn main() {
+#[tokio::main(flavor = "current_thread")]
+async fn main() {
     // initialization
 
     // initialize all connections

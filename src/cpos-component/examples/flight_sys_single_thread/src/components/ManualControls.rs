@@ -113,8 +113,8 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                print!("waiting for response from elevatoractuator");
-                while !self.readchannel.is_ready() {}
+                eprint!("waiting for response from elevatoractuator");
+                // while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let FlightControllerInterfaceResultArgs::GetRate(_) = *result {
@@ -122,57 +122,63 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                          * Very important!!!!
                          */
                         self.readchannel.reset();
-                        (*result).clone()
+                        return (*result).clone();
                     } else {
                         eprint!("reading wrong result type");
-                        FlightControllerInterfaceResultArgs::None
+                        return FlightControllerInterfaceResultArgs::None;
                     }
+                    //clear
+                    self.readchannel.reset();
                 } else {
                     eprint!("reading empty result type");
-                    FlightControllerInterfaceResultArgs::None
+                    return FlightControllerInterfaceResultArgs::None;
                 }
             }
             FlightControllerInterfaceCallArgs::SetRate { rate } => {
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                print!("waiting for response from elevatoractuator");
-                while !self.readchannel.is_ready() {}
+                eprint!("waiting for response from elevatoractuator");
+                // while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let FlightControllerInterfaceResultArgs::SetRate(_) = *result {
-                        (*result).clone()
+                        return (*result).clone();
                     } else {
                         eprint!("reading wrong result type");
-                        FlightControllerInterfaceResultArgs::None
+                        return FlightControllerInterfaceResultArgs::None;
                     }
+                    //clear
+                    self.readchannel.reset();
                 } else {
                     eprint!("reading empty result type");
-                    FlightControllerInterfaceResultArgs::None
+                    return FlightControllerInterfaceResultArgs::None;
                 }
             }
             FlightControllerInterfaceCallArgs::SetIfDisplay { flag } => {
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                print!("waiting for response from elevatoractuator");
-                while !self.readchannel.is_ready() {}
+                eprint!("waiting for response from elevatoractuator");
+                // while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let FlightControllerInterfaceResultArgs::SetIfDisplay(_) = *result {
-                        (*result).clone()
+                        return (*result).clone();
                     } else {
                         eprint!("reading wrong result type");
-                        FlightControllerInterfaceResultArgs::None
+                        return FlightControllerInterfaceResultArgs::None;
                     }
+                    //clear
+                    self.readchannel.reset();
                 } else {
                     eprint!("reading empty result type");
-                    FlightControllerInterfaceResultArgs::None
+                    return FlightControllerInterfaceResultArgs::None;
                 }
             }
             _ => {
                 eprint!("dispatch encounters None argument!");
-                FlightControllerInterfaceResultArgs::None
+                return FlightControllerInterfaceResultArgs::None;
             }
         }
     }
@@ -270,22 +276,22 @@ impl ManualControls {
                 match async_take_input().await.as_str() {
                     "a" => match self.set_if_display(true) {
                         Ok(()) => {
-                            print!("set display succeeded")
+                            eprint!("set display succeeded")
                         }
                         Err(e) => {
-                            print!("set display failed")
+                            eprint!("set display failed")
                         }
                     },
                     "b" => match self.set_if_display(false) {
                         Ok(()) => {
-                            print!("set display succeeded")
+                            eprint!("set display succeeded")
                         }
                         Err(e) => {
-                            print!("set display failed")
+                            eprint!("set display failed")
                         }
                     },
                     _ => {
-                        print!("invalid option");
+                        eprint!("invalid option");
                     }
                 }
             }
@@ -294,14 +300,14 @@ impl ManualControls {
                 match async_take_input().await.parse::<u8>() {
                     Ok(num) => match self.set_rate(num) {
                         Ok(()) => {
-                            print!("set rate succeeded")
+                            eprint!("set rate succeeded")
                         }
                         Err(e) => {
-                            print!("set rate failed")
+                            eprint!("set rate failed")
                         }
                     },
                     Err(e) => {
-                        print!("invalid option");
+                        eprint!("invalid option");
                     }
                 }
             }
@@ -310,14 +316,14 @@ impl ManualControls {
                 match async_take_input().await.parse::<f32>() {
                     Ok(num) => match self.raise(num) {
                         Ok(()) => {
-                            print!("raise succeeded")
+                            eprint!("raise succeeded")
                         }
                         Err(e) => {
-                            print!("raise failed")
+                            eprint!("raise failed")
                         }
                     },
                     Err(e) => {
-                        print!("invalid option");
+                        eprint!("invalid option");
                     }
                 }
             }
@@ -326,14 +332,14 @@ impl ManualControls {
                 match async_take_input().await.parse::<f32>() {
                     Ok(num) => match self.lower(num) {
                         Ok(()) => {
-                            print!("lower succeeded")
+                            eprint!("lower succeeded")
                         }
                         Err(e) => {
-                            print!("lower failed")
+                            eprint!("lower failed")
                         }
                     },
                     Err(e) => {
-                        print!("invalid option");
+                        eprint!("invalid option");
                     }
                 }
             }
@@ -365,6 +371,8 @@ impl ManualControls {
                     return Ok(());
                 }
             }
+            // consume the message to allow more messages to be written
+            self.display.message_buf_reader.reset();
         }
         Ok(())
     }

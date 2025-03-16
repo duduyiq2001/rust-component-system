@@ -1,12 +1,11 @@
+use crate::helpers::utilities::current_time;
 use component_core::libs::component::{
-    ActiveComponent::ActiveComponent,
-    BasicComponent::BasicComponent,
+    ActiveComponent::ActiveComponent, BasicComponent::BasicComponent,
 };
+use component_core::libs::connector::DataPort::{DataPort, DataPortWriter};
 use component_core::libs::context::Context::Context;
-use component_core::libs::connector::DataPort::{ DataPort, DataPortWriter };
 use component_core::libs::faucet::BasicFaucet::BasicFaucet;
 use component_core::utilities::io::BasicComponentReadWrite::ComponentWriter;
-use crate::helpers::utilities::{ current_time };
 // attribute struct
 pub struct AirDataSensor {
     altitute: f32,
@@ -82,23 +81,25 @@ impl AirDataSensor {
             }
             // reaching cuising altitude
             //30000 feet
-            _ => {
-                match (cur_time / TIME_BLOCK) % 2 {
-                    0 => {
-                        self.airspeed += 1.1;
-                        self.altitute += 2.1;
-                    }
-                    _ => {
-                        self.airspeed += 1.1;
-                        self.altitute += 2.1;
-                    }
+            _ => match (cur_time / TIME_BLOCK) % 2 {
+                0 => {
+                    self.airspeed += 1.1;
+                    self.altitute += 2.1;
                 }
-            }
+                _ => {
+                    self.airspeed += 1.1;
+                    self.altitute += 2.1;
+                }
+            },
         }
     }
     fn send(&self) {
-        self.sensor_if.air_buf_writer.write_value(self.airspeed);
-        self.sensor_if.alt_buf_writer.write_value(self.altitute);
+        self.sensor_if
+            .air_buf_writer
+            .write_value_overwrite(self.airspeed);
+        self.sensor_if
+            .alt_buf_writer
+            .write_value_overwrite(self.altitute);
     }
 }
 
