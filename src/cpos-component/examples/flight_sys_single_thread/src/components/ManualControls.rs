@@ -113,7 +113,7 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                eprint!("waiting for response from elevatoractuator");
+                eprintln!("waiting for response from elevatoractuator");
                 // while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
@@ -124,13 +124,13 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                         self.readchannel.reset();
                         return (*result).clone();
                     } else {
-                        eprint!("reading wrong result type");
+                        eprintln!("reading wrong result type");
                         return FlightControllerInterfaceResultArgs::None;
                     }
                     //clear
                     self.readchannel.reset();
                 } else {
-                    eprint!("reading empty result type");
+                    eprintln!("reading empty result type");
                     return FlightControllerInterfaceResultArgs::None;
                 }
             }
@@ -138,20 +138,20 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                eprint!("waiting for response from elevatoractuator");
+                eprintln!("waiting for response from elevatoractuator");
                 // while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let FlightControllerInterfaceResultArgs::SetRate(_) = *result {
                         return (*result).clone();
                     } else {
-                        eprint!("reading wrong result type");
+                        eprintln!("reading wrong result type");
                         return FlightControllerInterfaceResultArgs::None;
                     }
                     //clear
                     self.readchannel.reset();
                 } else {
-                    eprint!("reading empty result type");
+                    eprintln!("reading empty result type");
                     return FlightControllerInterfaceResultArgs::None;
                 }
             }
@@ -159,25 +159,25 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                eprint!("waiting for response from elevatoractuator");
+                eprintln!("waiting for response from elevatoractuator");
                 // while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let FlightControllerInterfaceResultArgs::SetIfDisplay(_) = *result {
                         return (*result).clone();
                     } else {
-                        eprint!("reading wrong result type");
+                        eprintln!("reading wrong result type");
                         return FlightControllerInterfaceResultArgs::None;
                     }
                     //clear
                     self.readchannel.reset();
                 } else {
-                    eprint!("reading empty result type");
+                    eprintln!("reading empty result type");
                     return FlightControllerInterfaceResultArgs::None;
                 }
             }
             _ => {
-                eprint!("dispatch encounters None argument!");
+                eprintln!("dispatch encounters None argument!");
                 return FlightControllerInterfaceResultArgs::None;
             }
         }
@@ -276,22 +276,22 @@ impl ManualControls {
                 match async_take_input().await.as_str() {
                     "a" => match self.set_if_display(true) {
                         Ok(()) => {
-                            eprint!("set display succeeded")
+                            eprintln!("set display succeeded")
                         }
                         Err(e) => {
-                            eprint!("set display failed")
+                            eprintln!("set display failed")
                         }
                     },
                     "b" => match self.set_if_display(false) {
                         Ok(()) => {
-                            eprint!("set display succeeded")
+                            eprintln!("set display succeeded")
                         }
                         Err(e) => {
-                            eprint!("set display failed")
+                            eprintln!("set display failed")
                         }
                     },
                     _ => {
-                        eprint!("invalid option");
+                        eprintln!("invalid option");
                     }
                 }
             }
@@ -300,14 +300,14 @@ impl ManualControls {
                 match async_take_input().await.parse::<u8>() {
                     Ok(num) => match self.set_rate(num) {
                         Ok(()) => {
-                            eprint!("set rate succeeded")
+                            eprintln!("set rate succeeded")
                         }
                         Err(e) => {
-                            eprint!("set rate failed")
+                            eprintln!("set rate failed")
                         }
                     },
                     Err(e) => {
-                        eprint!("invalid option");
+                        eprintln!("invalid option");
                     }
                 }
             }
@@ -316,14 +316,14 @@ impl ManualControls {
                 match async_take_input().await.parse::<f32>() {
                     Ok(num) => match self.raise(num) {
                         Ok(()) => {
-                            eprint!("raise succeeded")
+                            eprintln!("raise succeeded")
                         }
                         Err(e) => {
-                            eprint!("raise failed")
+                            eprintln!("raise failed")
                         }
                     },
                     Err(e) => {
-                        eprint!("invalid option");
+                        eprintln!("invalid option");
                     }
                 }
             }
@@ -332,14 +332,14 @@ impl ManualControls {
                 match async_take_input().await.parse::<f32>() {
                     Ok(num) => match self.lower(num) {
                         Ok(()) => {
-                            eprint!("lower succeeded")
+                            eprintln!("lower succeeded")
                         }
                         Err(e) => {
-                            eprint!("lower failed")
+                            eprintln!("lower failed")
                         }
                     },
                     Err(e) => {
-                        eprint!("invalid option");
+                        eprintln!("invalid option");
                     }
                 }
             }
@@ -358,16 +358,16 @@ impl ManualControls {
                         if let Ok(_) = self.outstream.sync_all() {
                             return Ok(());
                         } else {
-                            eprint!("data can not be committed");
+                            eprintln!("data can not be committed");
                             return Err(LOG_ERROR);
                         }
                     } // Start at byte 0
-                    eprint!("data can not be written");
+                    eprintln!("data can not be written");
 
                     return Ok(());
                 }
                 None => {
-                    eprint!("no data is read");
+                    eprintln!("no data is read");
                     return Ok(());
                 }
             }

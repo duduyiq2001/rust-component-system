@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::{thread, time};
 use tokio::spawn;
 
-const TWO_SECOND: time::Duration = time::Duration::from_millis(10);
+const TWO_SECOND: time::Duration = time::Duration::from_millis(2000);
 
 pub struct AsyncSingleThreadDeployer {
     // Synchronous components

@@ -142,12 +142,12 @@ impl
                         ));
                     }
                     FlightControllerInterfaceCallArgs::None => {
-                        eprint!("None is called on dataport!")
+                        eprintln!("None is called on dataport!")
                     }
                 }
             }
             None => {
-                eprint!("reading empty port actuator if!")
+                eprintln!("reading empty port actuator if!")
             }
         };
         //clear
@@ -167,7 +167,7 @@ impl StubManagerTrait<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfa
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                eprint!("waiting for response from elevatoractuator");
+                eprintln!("waiting for response from elevatoractuator");
                 // we disable blocked waiting for single thread context
                 // while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
@@ -179,14 +179,14 @@ impl StubManagerTrait<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfa
                         self.readchannel.reset();
                         return (*result).clone();
                     } else {
-                        eprint!("reading wrong result type");
+                        eprintln!("reading wrong result type");
                         return ElevatorActuatorInterfaceResultArgs::None;
                     }
                     //clear
                     self.readchannel.reset();
                 } else {
                     // for single thread we can just return a default value
-                    eprint!("reading empty result type");
+                    eprintln!("reading empty result type");
                     return ElevatorActuatorInterfaceResultArgs::None;
                 }
             }
@@ -194,20 +194,20 @@ impl StubManagerTrait<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfa
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                eprint!("waiting for response from elevatoractuator");
+                eprintln!("waiting for response from elevatoractuator");
                 // while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let ElevatorActuatorInterfaceResultArgs::Lower(_) = *result {
                         return (*result).clone();
                     } else {
-                        eprint!("reading wrong result type");
+                        eprintln!("reading wrong result type");
                         return ElevatorActuatorInterfaceResultArgs::None;
                     }
                     //clear
                     self.readchannel.reset();
                 } else {
-                    eprint!("reading empty result type");
+                    eprintln!("reading empty result type");
                     return ElevatorActuatorInterfaceResultArgs::None;
                 }
             }
@@ -215,25 +215,25 @@ impl StubManagerTrait<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfa
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                eprint!("waiting for response from elevatoractuator");
+                eprintln!("waiting for response from elevatoractuator");
                 // while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let ElevatorActuatorInterfaceResultArgs::Raise(_) = *result {
                         return (*result).clone();
                     } else {
-                        eprint!("reading wrong result type");
+                        eprintln!("reading wrong result type");
                         return ElevatorActuatorInterfaceResultArgs::None;
                     }
                     //clear
                     self.readchannel.reset();
                 } else {
-                    eprint!("reading empty result type");
+                    eprintln!("reading empty result type");
                     return ElevatorActuatorInterfaceResultArgs::None;
                 }
             }
             _ => {
-                eprint!("dispatch encounters None argument!");
+                eprintln!("dispatch encounters None argument!");
                 return ElevatorActuatorInterfaceResultArgs::None;
             }
         }

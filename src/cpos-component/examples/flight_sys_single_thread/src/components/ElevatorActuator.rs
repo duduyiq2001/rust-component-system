@@ -105,12 +105,12 @@ impl
                         ));
                     }
                     ElevatorActuatorInterfaceCallArgs::None => {
-                        eprint!("None is called on dataport!")
+                        eprintln!("None is called on dataport!")
                     }
                 }
             }
             None => {
-                eprint!("reading empty port actuator if!")
+                eprintln!("reading empty port actuator if!")
             }
         };
         //clear
@@ -124,7 +124,7 @@ impl BasicComponent for ElevatorActuator {}
 impl ActiveComponent for ElevatorActuator {
     // curstom implementation
     fn run(&mut self) -> Result<(), u8> {
-        print!("Actuator running!");
+        println!("Actuator running!");
 
         // // handle requests
         // Move (take) the client handler out of self.

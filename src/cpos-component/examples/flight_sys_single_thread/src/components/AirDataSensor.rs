@@ -46,7 +46,7 @@ impl ActiveComponent for AirDataSensor {
         self.update();
         self.send();
 
-        print!("Airdatase running!");
+        println!("Airdatase running!");
 
         Ok(())
     }

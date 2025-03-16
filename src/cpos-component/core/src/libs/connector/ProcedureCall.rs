@@ -1,6 +1,6 @@
-use std::default;
+use std::{default, usize};
 
-use crate::libs::{ component::BasicComponent::BasicComponent, faucet::BasicFaucet::BasicFaucet };
+use crate::libs::{component::BasicComponent::BasicComponent, faucet::BasicFaucet::BasicFaucet};
 
 /**
  * Procedure Call is implemented as an abstraction over a bidirectional dataport,
@@ -12,8 +12,7 @@ use crate::libs::{ component::BasicComponent::BasicComponent, faucet::BasicFauce
  *  4. The client handler parses the request and execute the procedure
  *  5. The client handler returns the result to the requestor
  */
-
-use super::DataPort::{ DataPort, DataPortReader, DataPortWriter };
+use super::DataPort::{DataPort, DataPortReader, DataPortWriter};
 
 // enum CallArgs {
 //     // For example, a procedure to add two numbers.
@@ -71,16 +70,17 @@ impl<T: CallArgs, R: ReturnArgs> StubManager<T, R> {
 pub struct ClientHandler<T: CallArgs, R: ReturnArgs> {
     pub readchannels: Vec<DataPortReader<T>>,
     pub writechannels: Vec<DataPortWriter<R>>,
+    pub idx: usize,
 }
 
 /**
- * listen should check all dataport connections.
- * which calls the according handler
- * 
+* listen should check all dataport connections.
+* which calls the according handler
+*
 
- 
- *
- */
+
+*
+*/
 pub trait ClientHandlerTrait<T: CallArgs, R: ReturnArgs, C: BasicComponent> {
     fn handle(&mut self, reader: usize, writer: usize, parent: &mut C);
 }
@@ -95,7 +95,9 @@ pub trait ClientListenerTrait<T: CallArgs, R: ReturnArgs> {
     // let (tx, rx) = mpsc::channel();
     // needs more advanced dataport : asyncdataport?
     fn listen<F, C>(&mut self, handler: F, parent: &mut C)
-        where F: FnMut(&mut Self, usize, usize, &mut C), C: BasicComponent;
+    where
+        F: FnMut(&mut Self, usize, usize, &mut C),
+        C: BasicComponent;
 }
 
 /**
@@ -106,6 +108,7 @@ impl<T: CallArgs, R: ReturnArgs> ClientHandler<T, R> {
         Self {
             readchannels: Vec::<DataPortReader<T>>::new(),
             writechannels: Vec::<DataPortWriter<R>>::new(),
+            idx: 0,
         }
     }
     /**
@@ -119,20 +122,49 @@ impl<T: CallArgs, R: ReturnArgs> ClientHandler<T, R> {
 
 impl<T: CallArgs, R: ReturnArgs> ClientListenerTrait<T, R> for ClientHandler<T, R> {
     fn listen<F, C>(&mut self, mut handler: F, parent: &mut C)
-        where F: FnMut(&mut Self, usize, usize, &mut C), C: BasicComponent
+    where
+        F: FnMut(&mut Self, usize, usize, &mut C),
+        C: BasicComponent,
     {
-        let mut idx: usize = 0;
-        let length: usize = self.readchannels.len();
-        loop {
-            // move to next
-            idx = (idx + 1) % length;
+        let n = self.readchannels.len();
+        if n == 0 {
+            return;
+        }
+
+        // Start at self.idx and iterate through all channels.
+        let mut checked = 0;
+        let mut idx: usize = self.idx;
+        while checked < n {
             if self.readchannels[idx].is_ready() {
+                println!("handling request at index {}", idx);
                 handler(self, idx, idx, parent);
             }
+            idx = (idx + 1) % n;
+            checked += 1;
         }
+
+        // For next call, advance the starting index by 1.
+        self.idx = (self.idx + 1) % n;
     }
 }
 
+// old implementation
+// fn listen<F, C>(&mut self, mut handler: F, parent: &mut C)
+//     where
+//         F: FnMut(&mut Self, usize, usize, &mut C),
+//         C: BasicComponent,
+//     {
+//         let mut idx: usize = 0;
+//         let length: usize = self.readchannels.len();
+//         loop {
+//             // move to next
+//             idx = (idx + 1) % length;
+//             if self.readchannels[idx].is_ready() {
+//                 println!("handling request {idx}");
+//                 handler(self, idx, idx, parent);
+//             }
+//         }
+//     }
 /**
  * default clientHandler implementation
  */
@@ -145,7 +177,7 @@ impl<T: CallArgs, R: ReturnArgs> ClientListenerTrait<T, R> for ClientHandler<T, 
 pub fn create_new_manager<T: CallArgs, R: ReturnArgs>(
     handler: &mut ClientHandler<T, R>,
     parameter_port: &DataPort<T>,
-    result_port: &DataPort<R>
+    result_port: &DataPort<R>,
 ) -> StubManager<T, R> {
     // register new connections
     handler.add_connection(&parameter_port, &result_port);

@@ -30,6 +30,7 @@ async fn main() {
      */
     // all dataports
     // FlightController <-- AirDataSensor
+    println!("start initialization");
     let sensor_inst_alt_buf: DataPort<f32> = DataPort::<f32>::new(0.0);
     let sensor_inst_air_buf: DataPort<f32> = DataPort::<f32>::new(0.0);
     // ManualControls <-- FlightController
@@ -141,6 +142,7 @@ async fn main() {
     // can load deployment config as well
 
     // deployment
+    println!("initialization complete!");
     let mut deployer = AsyncSingleThreadDeployer::new();
     deployer.add_sync_component(Box::new(sensor_inst));
     deployer.add_sync_component(Box::new(actuator_inst));
