@@ -136,7 +136,7 @@ impl<T: CallArgs, R: ReturnArgs> ClientListenerTrait<T, R> for ClientHandler<T, 
         let mut idx: usize = self.idx;
         while checked < n {
             if self.readchannels[idx].is_ready() {
-                println!("handling request at index {}", idx);
+                eprintln!("handling request at index {}", idx);
                 handler(self, idx, idx, parent);
             }
             idx = (idx + 1) % n;

@@ -11,12 +11,15 @@ pub struct AsyncSingleThreadDeployer {
     components_sync: Vec<Box<dyn ActiveComponent>>,
     // Asynchronous components (using aRc because we're on a single thread)
     components_async: Vec<Arc<dyn AsyncActiveComponent>>,
+    // call back function to be called every iteration
+    callback: Option<Box<dyn Fn()>>,
 }
 impl AsyncSingleThreadDeployer {
     pub fn new() -> Self {
         Self {
             components_sync: Vec::new(),
             components_async: Vec::new(),
+            callback: None,
         }
     }
 
@@ -28,6 +31,10 @@ impl AsyncSingleThreadDeployer {
     // Add an asynchronous component.
     pub fn add_async_component(&mut self, cp: Arc<dyn AsyncActiveComponent>) {
         self.components_async.push(cp);
+    }
+    // add call back
+    pub fn add_callback(&mut self, func: Box<dyn Fn()>) {
+        self.callback = Some(func);
     }
 }
 impl BasicDeployer for AsyncSingleThreadDeployer {
@@ -42,16 +49,23 @@ impl BasicDeployer for AsyncSingleThreadDeployer {
             spawn(async move {
                 loop {
                     // Call the async process_input method.
-                    comp_clone.async_task().await;
+                    let _ = comp_clone.async_task().await;
                     // Optionally yield or break out of the loop.
                 }
             });
         }
         loop {
+            // call the call back every full iteration
+            if idx % length == 0 {
+                if let Some(func) = &self.callback {
+                    func();
+                }
+            }
             if idx < sync_length {
+                // calling sync components
                 self.components_sync[idx].run();
             } else {
-                // Reconstruct the Arc for the trait method
+                // calling async components
                 let component: Arc<dyn AsyncActiveComponent> =
                     Arc::clone(&self.components_async[idx - sync_length]);
                 let _ = component.async_run();

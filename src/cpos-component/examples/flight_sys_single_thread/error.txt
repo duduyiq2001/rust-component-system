@@ -1,0 +1,676 @@
+warning: unused import: `crate::libs::context::Context::Context`
+ --> core/src/libs/component/BasicComponent.rs:1:5
+  |
+1 | use crate::libs::context::Context::Context;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: unused imports: `Arc`, `RwLock`
+ --> core/src/libs/component/ActiveComponent.rs:3:17
+  |
+3 | use std::sync::{Arc, RwLock};
+  |                 ^^^  ^^^^^^
+
+warning: unused import: `default`
+ --> core/src/libs/connector/ProcedureCall.rs:1:11
+  |
+1 | use std::{default, usize};
+  |           ^^^^^^^
+
+warning: unused import: `faucet::BasicFaucet::BasicFaucet`
+ --> core/src/libs/connector/ProcedureCall.rs:3:62
+  |
+3 | use crate::libs::{component::BasicComponent::BasicComponent, faucet::BasicFaucet::BasicFaucet};
+  |                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: module `BasicComponent` should have a snake case name
+ --> core/src/libs/component/mod.rs:1:9
+  |
+1 | pub mod BasicComponent;
+  |         ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `basic_component`
+  |
+  = note: `#[warn(non_snake_case)]` on by default
+
+warning: module `ActiveComponent` should have a snake case name
+ --> core/src/libs/component/mod.rs:2:9
+  |
+2 | pub mod ActiveComponent;
+  |         ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `active_component`
+
+warning: module `PassiveComponent` should have a snake case name
+ --> core/src/libs/component/mod.rs:3:9
+  |
+3 | pub mod PassiveComponent;
+  |         ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `passive_component`
+
+warning: module `Context` should have a snake case name
+ --> core/src/libs/context/mod.rs:1:9
+  |
+1 | pub mod Context;
+  |         ^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `context`
+
+warning: module `DataPort` should have a snake case name
+ --> core/src/libs/connector/mod.rs:1:9
+  |
+1 | pub mod DataPort;
+  |         ^^^^^^^^ help: convert the identifier to snake case: `data_port`
+
+warning: module `ProcedureCall` should have a snake case name
+ --> core/src/libs/connector/mod.rs:2:9
+  |
+2 | pub mod ProcedureCall;
+  |         ^^^^^^^^^^^^^ help: convert the identifier to snake case: `procedure_call`
+
+warning: module `BasicFaucet` should have a snake case name
+ --> core/src/libs/faucet/mod.rs:1:9
+  |
+1 | pub mod BasicFaucet;
+  |         ^^^^^^^^^^^ help: convert the identifier to snake case: `basic_faucet`
+
+warning: module `BasicStub` should have a snake case name
+ --> core/src/libs/faucet/mod.rs:2:9
+  |
+2 | pub mod BasicStub;
+  |         ^^^^^^^^^ help: convert the identifier to snake case: `basic_stub`
+
+warning: module `AsyncSingleThreadDeployer` should have a snake case name
+ --> core/src/utilities/deployer/mod.rs:1:9
+  |
+1 | pub mod AsyncSingleThreadDeployer;
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `async_single_thread_deployer`
+
+warning: module `BasicDeployer` should have a snake case name
+ --> core/src/utilities/deployer/mod.rs:2:9
+  |
+2 | pub mod BasicDeployer;
+  |         ^^^^^^^^^^^^^ help: convert the identifier to snake case: `basic_deployer`
+
+warning: module `SingleThreadDeployer` should have a snake case name
+ --> core/src/utilities/deployer/mod.rs:3:9
+  |
+3 | pub mod SingleThreadDeployer;
+  |         ^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `single_thread_deployer`
+
+warning: unused `Result` that must be used
+  --> core/src/utilities/deployer/AsyncSingleThreadDeployer.rs:66:17
+   |
+66 |                 self.components_sync[idx].run();
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this `Result` may be an `Err` variant, which should be handled
+   = note: `#[warn(unused_must_use)]` on by default
+help: use `let _ = ...` to ignore the resulting value
+   |
+66 |                 let _ = self.components_sync[idx].run();
+   |                 +++++++
+
+warning: unused `Result` that must be used
+  --> core/src/utilities/deployer/SingleThreadDeployer.rs:50:13
+   |
+50 |             self.components[idx].run();
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this `Result` may be an `Err` variant, which should be handled
+help: use `let _ = ...` to ignore the resulting value
+   |
+50 |             let _ = self.components[idx].run();
+   |             +++++++
+
+warning: module `BasicComponentReadWrite` should have a snake case name
+ --> core/src/utilities/io/mod.rs:1:9
+  |
+1 | pub mod BasicComponentReadWrite;
+  |         ^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `basic_component_read_write`
+
+warning: `component_core` (lib) generated 18 warnings (run `cargo fix --lib -p component_core` to apply 4 suggestions)
+   Compiling flight_sys_single_thread v0.1.0 (/home/deandu/CPOS/src/cpos-component/examples/flight_sys_single_thread)
+warning: unused import: `component_core::utilities::io::BasicComponentReadWrite::ComponentWriter`
+ --> examples/flight_sys_single_thread/src/components/AirDataSensor.rs:8:5
+  |
+8 | use component_core::utilities::io::BasicComponentReadWrite::ComponentWriter;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: unused doc comment
+  --> examples/flight_sys_single_thread/src/components/AirDataSensor.rs:42:9
+   |
+42 | /         /**
+43 | |         custom run logic
+44 | |         */
+   | |__________^
+45 |           // updating attributes
+46 |           self.update();
+   |           ------------- rustdoc does not generate documentation for expressions
+   |
+   = help: use `/* */` for a plain comment
+   = note: `#[warn(unused_doc_comments)]` on by default
+
+warning: unused imports: `DataPortReader`, `DataPortWriter`
+ --> examples/flight_sys_single_thread/src/components/ElevatorActuator.rs:4:49
+  |
+4 | use component_core::libs::connector::DataPort::{DataPortReader, DataPortWriter};
+  |                                                 ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `StubManager`
+ --> examples/flight_sys_single_thread/src/components/ElevatorActuator.rs:7:41
+  |
+7 |     ClientHandler, ClientListenerTrait, StubManager,
+  |                                         ^^^^^^^^^^^
+
+warning: unused import: `BasicStub::BasicStub`
+  --> examples/flight_sys_single_thread/src/components/ElevatorActuator.rs:10:62
+   |
+10 | use component_core::libs::faucet::{BasicFaucet::BasicFaucet, BasicStub::BasicStub};
+   |                                                              ^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::ElevatorActuator::ElevatorActuatorContext`
+ --> examples/flight_sys_single_thread/src/components/FlightController.rs:1:5
+  |
+1 | use super::ElevatorActuator::ElevatorActuatorContext;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused doc comment
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:176:25
+    |
+176 | /                         /**
+177 | |                          * Very important!!!!
+178 | |                          */
+    | |___________________________^
+179 |                           self.readchannel.reset();
+    |                           ------------------------ rustdoc does not generate documentation for expressions
+    |
+    = help: use `/* */` for a plain comment
+
+warning: unnecessary parentheses around `if` condition
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:369:16
+    |
+369 |             if (current_angle >= 0.0) {
+    |                ^                    ^
+    |
+    = note: `#[warn(unused_parens)]` on by default
+help: remove these parentheses
+    |
+369 -             if (current_angle >= 0.0) {
+369 +             if current_angle >= 0.0 {
+    |
+
+warning: unused doc comment
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:364:13
+    |
+364 | /             /**
+365 | |              * sending the current information to the manual controller,
+366 | |              * determined by rate and the flag
+367 | |              */
+    | |_______________^
+368 |               // get current time
+369 | /             if (current_angle >= 0.0) {
+370 | |                 self.send(current_speed, current_altitude, current_angle);
+371 | |             }
+    | |_____________- rustdoc does not generate documentation for expressions
+    |
+    = help: use `/* */` for a plain comment
+
+warning: unused import: `ClientHandler`
+  --> examples/flight_sys_single_thread/src/components/ManualControls.rs:13:5
+   |
+13 |     ClientHandler, StubManager, StubManagerTrait,
+   |     ^^^^^^^^^^^^^
+
+warning: unused import: `BasicFaucet::BasicFaucet`
+  --> examples/flight_sys_single_thread/src/components/ManualControls.rs:16:36
+   |
+16 | use component_core::libs::faucet::{BasicFaucet::BasicFaucet, BasicStub::BasicStub};
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `BufWriter`, `stdin`
+  --> examples/flight_sys_single_thread/src/components/ManualControls.rs:21:15
+   |
+21 | use std::io::{stdin, BufWriter, Write};
+   |               ^^^^^  ^^^^^^^^^
+
+warning: unused import: `futures::future::BoxFuture`
+  --> examples/flight_sys_single_thread/src/components/ManualControls.rs:24:5
+   |
+24 | use futures::future::BoxFuture;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::sync::Arc`
+  --> examples/flight_sys_single_thread/src/components/ManualControls.rs:26:5
+   |
+26 | use std::sync::Arc;
+   |     ^^^^^^^^^^^^^^
+
+warning: unused import: `AsyncReadExt`
+  --> examples/flight_sys_single_thread/src/components/ManualControls.rs:27:40
+   |
+27 | use tokio::io::{self, AsyncBufReadExt, AsyncReadExt, BufReader};
+   |                                        ^^^^^^^^^^^^
+
+warning: unused imports: `spawn`, `task`
+  --> examples/flight_sys_single_thread/src/components/ManualControls.rs:28:13
+   |
+28 | use tokio::{spawn, task};
+   |             ^^^^^  ^^^^
+
+warning: unused doc comment
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:121:25
+    |
+121 | /                         /**
+122 | |                          * Very important!!!!
+123 | |                          */
+    | |___________________________^
+124 |                           self.readchannel.reset();
+    |                           ------------------------ rustdoc does not generate documentation for expressions
+    |
+    = help: use `/* */` for a plain comment
+
+warning: unused imports: `DataPortReader`, `DataPortWriter`
+  --> examples/flight_sys_single_thread/src/main.rs:12:59
+   |
+12 | use component_core::libs::connector::DataPort::{DataPort, DataPortReader, DataPortWriter};
+   |                                                           ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused imports: `CallArgs`, `ReturnArgs`, `StubManager`
+  --> examples/flight_sys_single_thread/src/main.rs:14:25
+   |
+14 |     create_new_manager, CallArgs, ClientHandler, ReturnArgs, StubManager,
+   |                         ^^^^^^^^                 ^^^^^^^^^^  ^^^^^^^^^^^
+
+warning: unused attribute `doc`
+  --> examples/flight_sys_single_thread/src/main.rs:28:5
+   |
+28 | /     /**
+29 | |      * note naming connection for all dataport connections or rpc connections:
+30 | |      * instance_name_connector_name
+31 | |      */
+   | |_______^
+   |
+note: the built-in attribute `doc` will be ignored, since it's applied to the macro invocation `println`
+  --> examples/flight_sys_single_thread/src/main.rs:34:5
+   |
+34 |     println!("start initialization");
+   |     ^^^^^^^
+   = note: `#[warn(unused_attributes)]` on by default
+
+warning: unused variable: `e`
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:290:29
+    |
+290 |                         Err(e) => {
+    |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
+    |
+    = note: `#[warn(unused_variables)]` on by default
+
+warning: unused variable: `e`
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:298:29
+    |
+298 |                         Err(e) => {
+    |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:314:29
+    |
+314 |                         Err(e) => {
+    |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:318:25
+    |
+318 |                     Err(e) => {
+    |                         ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:330:29
+    |
+330 |                         Err(e) => {
+    |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:334:25
+    |
+334 |                     Err(e) => {
+    |                         ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:346:29
+    |
+346 |                         Err(e) => {
+    |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:350:25
+    |
+350 |                     Err(e) => {
+    |                         ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unreachable statement
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:187:21
+    |
+180 |                         return (*result).clone();
+    |                         ------------------------ any code following this expression is unreachable
+...
+187 |                     self.readchannel.reset();
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+    |
+    = note: `#[warn(unreachable_code)]` on by default
+
+warning: unreachable statement
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:212:21
+    |
+205 |                         return (*result).clone();
+    |                         ------------------------ any code following this expression is unreachable
+...
+212 |                     self.readchannel.reset();
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+
+warning: unreachable statement
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:236:21
+    |
+229 |                         return (*result).clone();
+    |                         ------------------------ any code following this expression is unreachable
+...
+236 |                     self.readchannel.reset();
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+
+warning: unreachable statement
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:132:21
+    |
+125 |                         return (*result).clone();
+    |                         ------------------------ any code following this expression is unreachable
+...
+132 |                     self.readchannel.reset();
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+
+warning: unreachable statement
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:156:21
+    |
+149 |                         return (*result).clone();
+    |                         ------------------------ any code following this expression is unreachable
+...
+156 |                     self.readchannel.reset();
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+
+warning: unreachable statement
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:180:21
+    |
+173 |                         return (*result).clone();
+    |                         ------------------------ any code following this expression is unreachable
+...
+180 |                     self.readchannel.reset();
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+
+warning: unreachable statement
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:384:13
+    |
+361 | /             match self.display.message_buf_reader.read_value() {
+362 | |                 Some(value) => {
+363 | |                     // char array is a copy type
+364 | |                     let text: String = (*value).iter().collect();
+...   |
+381 | |                 }
+382 | |             }
+    | |_____________- any code following this `match` expression is unreachable, as all arms diverge
+383 |               // consume the message to allow more messages to be written
+384 |               self.display.message_buf_reader.reset();
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+
+warning: unused import: `Write`
+  --> examples/flight_sys_single_thread/src/components/ManualControls.rs:21:33
+   |
+21 | use std::io::{stdin, BufWriter, Write};
+   |                                 ^^^^^
+
+warning: multiple patterns overlap on their endpoints
+  --> examples/flight_sys_single_thread/src/components/AirDataSensor.rs:78:13
+   |
+74 |             0..=5 => {
+   |             ----- this range overlaps on `5_u64`...
+...
+78 |             5..=10 => {
+   |             ^^^^^^ ... with this range
+   |
+   = note: you likely meant to write mutually exclusive ranges
+   = note: `#[warn(overlapping_range_endpoints)]` on by default
+
+warning: unused variable: `degree`
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:195:56
+    |
+195 |             ElevatorActuatorInterfaceCallArgs::Lower { degree } => {
+    |                                                        ^^^^^^ help: try ignoring the field: `degree: _`
+
+warning: unused variable: `degree`
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:219:56
+    |
+219 |             ElevatorActuatorInterfaceCallArgs::Raise { degree } => {
+    |                                                        ^^^^^^ help: try ignoring the field: `degree: _`
+
+warning: variable `ideal_angle` is assigned to, but never used
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:339:17
+    |
+339 |         let mut ideal_angle: f32 = 0.0;
+    |                 ^^^^^^^^^^^
+    |
+    = note: consider using `_ideal_angle` instead
+
+warning: value assigned to `ideal_angle` is never read
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:346:17
+    |
+346 |                 ideal_angle += *altitude + *airspeed;
+    |                 ^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` on by default
+
+warning: value assigned to `ideal_angle` is never read
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:349:17
+    |
+349 |                 ideal_angle += *altitude;
+    |                 ^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: unused variable: `rate`
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:139:58
+    |
+139 |             FlightControllerInterfaceCallArgs::SetRate { rate } => {
+    |                                                          ^^^^ help: try ignoring the field: `rate: _`
+
+warning: unused variable: `flag`
+   --> examples/flight_sys_single_thread/src/components/ManualControls.rs:163:63
+    |
+163 |             FlightControllerInterfaceCallArgs::SetIfDisplay { flag } => {
+    |                                                               ^^^^ help: try ignoring the field: `flag: _`
+
+warning: unused variable: `actuator_conn_manual_param_port`
+  --> examples/flight_sys_single_thread/src/main.rs:69:9
+   |
+69 |     let actuator_conn_manual_param_port: DataPort<ElevatorActuatorInterfaceCallArgs> =
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_actuator_conn_manual_param_port`
+
+warning: unused variable: `actuator_conn_manual_result_port`
+  --> examples/flight_sys_single_thread/src/main.rs:71:9
+   |
+71 |     let actuator_conn_manual_result_port: DataPort<ElevatorActuatorInterfaceResultArgs> =
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_actuator_conn_manual_result_port`
+
+warning: variable does not need to be mutable
+   --> examples/flight_sys_single_thread/src/main.rs:135:9
+    |
+135 |     let mut sensor_inst = AirDataSensor::initialize(sensor_inst_context);
+    |         ----^^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` on by default
+
+warning: variable does not need to be mutable
+   --> examples/flight_sys_single_thread/src/main.rs:136:9
+    |
+136 |     let mut actuator_inst = ElevatorActuator::initialize(actuator_inst_context);
+    |         ----^^^^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> examples/flight_sys_single_thread/src/main.rs:137:9
+    |
+137 |     let mut fc_inst = FlightController::initialize(fc_inst_context);
+    |         ----^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> examples/flight_sys_single_thread/src/main.rs:138:9
+    |
+138 |     let mut manual_inst = Arc::new(ManualControls::initialize(manual_inst_context));
+    |         ----^^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: associated constants `ADJUST_RATE` and `UNIT_INTERVAL` are never used
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:335:11
+    |
+315 | impl FlightController {
+    | --------------------- associated constants in this implementation
+...
+335 |     const ADJUST_RATE: f32 = 0.1;
+    |           ^^^^^^^^^^^
+336 |     const UNIT_INTERVAL: u8 = 30;
+    |           ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` on by default
+
+warning: field `if_prompt` is never read
+  --> examples/flight_sys_single_thread/src/components/ManualControls.rs:39:5
+   |
+34 | pub struct ManualControls {
+   |            -------------- field in this struct
+...
+39 |     if_prompt: bool,
+   |     ^^^^^^^^^
+
+warning: unused borrow that must be used
+   --> examples/flight_sys_single_thread/src/main.rs:154:5
+    |
+154 |     &mut deployer.deploy();
+    |     ^^^^^^^^^^^^^^^^^^^^^^ the borrow produces a value
+    |
+    = note: `#[warn(unused_must_use)]` on by default
+help: use `let _ = ...` to ignore the resulting value
+    |
+154 |     let _ = &mut deployer.deploy();
+    |     +++++++
+
+warning: module `AirDataSensor` should have a snake case name
+ --> examples/flight_sys_single_thread/src/components/mod.rs:1:9
+  |
+1 | pub mod AirDataSensor;
+  |         ^^^^^^^^^^^^^ help: convert the identifier to snake case: `air_data_sensor`
+  |
+  = note: `#[warn(non_snake_case)]` on by default
+
+warning: module `ElevatorActuator` should have a snake case name
+ --> examples/flight_sys_single_thread/src/components/mod.rs:2:9
+  |
+2 | pub mod ElevatorActuator;
+  |         ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `elevator_actuator`
+
+warning: module `FlightController` should have a snake case name
+ --> examples/flight_sys_single_thread/src/components/mod.rs:3:9
+  |
+3 | pub mod FlightController;
+  |         ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `flight_controller`
+
+warning: module `ManualControls` should have a snake case name
+ --> examples/flight_sys_single_thread/src/components/mod.rs:4:9
+  |
+4 | pub mod ManualControls;
+  |         ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `manual_controls`
+
+warning: unused `Result` that must be used
+   --> examples/flight_sys_single_thread/src/components/FlightController.rs:359:13
+    |
+359 |             self.raise(adjusted_angle);
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this `Result` may be an `Err` variant, which should be handled
+help: use `let _ = ...` to ignore the resulting value
+    |
+359 |             let _ = self.raise(adjusted_angle);
+    |             +++++++
+
+warning: `flight_sys_single_thread` (bin "flight_sys_single_thread") generated 58 warnings (run `cargo fix --bin "flight_sys_single_thread"` to apply 33 suggestions)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.40s
+     Running `/home/deandu/CPOS/src/cpos-component/target/debug/flight_sys_single_thread`
+Airdatase running!
+Actuator running!
+FlightController running!waiting for response from elevatoractuator
+reading empty result type
+send called
+Manual Control running!Airdatase running!
+Actuator running!
+handling request at index 1
+FlightController running!waiting for response from elevatoractuator
+send called
+Manual Control running!Airdatase running!
+Actuator running!
+handling request at index 0
+FlightController running!raise called
+waiting for response from elevatoractuator
+reading wrong result type
+Manual Control running!Airdatase running!
+Actuator running!
+handling request at index 1
+angle being adjusted
+FlightController running!waiting for response from elevatoractuator
+reading wrong result type
+send called
+Manual Control running!Airdatase running!
+Actuator running!
+handling request at index 0
+FlightController running!waiting for response from elevatoractuator
+send called
+Manual Control running!Airdatase running!
+Actuator running!
+handling request at index 1
+FlightController running!raise called
+waiting for response from elevatoractuator
+reading wrong result type
+Manual Control running!Airdatase running!
+Actuator running!
+handling request at index 0
+angle being adjusted
+FlightController running!waiting for response from elevatoractuator
+reading wrong result type
+send called
+Manual Control running!Airdatase running!
+Actuator running!
+handling request at index 1
+FlightController running!waiting for response from elevatoractuator
+send called
+Manual Control running!Airdatase running!
+Actuator running!
+handling request at index 0
+FlightController running!raise called
+waiting for response from elevatoractuator
+reading wrong result type
+Manual Control running!Airdatase running!
+Actuator running!
+handling request at index 1
+angle being adjusted
+FlightController running!waiting for response from elevatoractuator
+reading wrong result type
+send called
+Manual Control running!Airdatase running!
+Actuator running!
+handling request at index 0
+FlightController running!waiting for response from elevatoractuator
+send called
+Manual Control running!Airdatase running!
+Actuator running!
+handling request at index 1
+FlightController running!raise called
+waiting for response from elevatoractuator
+reading wrong result type
+Manual Control running!

@@ -13,6 +13,7 @@ use component_core::libs::connector::DataPort::{DataPort, DataPortReader, DataPo
 use component_core::libs::connector::ProcedureCall::{
     create_new_manager, CallArgs, ClientHandler, ReturnArgs, StubManager,
 };
+use helpers::utilities::increment_time;
 use std::sync::Arc;
 
 use component_core::utilities::deployer::{
@@ -106,7 +107,7 @@ async fn main() {
         altitute: 0.0,
         airspeed: 0.0,
         alt_buf: &sensor_inst_alt_buf,
-        alr_buf: &sensor_inst_air_buf,
+        air_buf: &sensor_inst_air_buf,
     };
 
     let actuator_inst_context = ElevatorActuatorContext {
@@ -115,7 +116,7 @@ async fn main() {
     };
 
     let fc_inst_context = FlightControllerContext {
-        rate: 5, //every 5 seconds
+        rate: 3, //every 3 seconds
         if_display: true,
         fc_if: fc_if_handler,
         message_buf: &fc_inst_message_buf,
@@ -148,6 +149,7 @@ async fn main() {
     deployer.add_sync_component(Box::new(actuator_inst));
     deployer.add_sync_component(Box::new(fc_inst));
     deployer.add_async_component(manual_inst);
+    deployer.add_callback(Box::new(increment_time));
     // deploy
     &mut deployer.deploy();
 }

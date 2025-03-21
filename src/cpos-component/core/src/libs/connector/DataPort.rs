@@ -27,7 +27,7 @@ impl<T> DataPort<T> {
     pub fn writer(&self) -> DataPortWriter<T> {
         DataPortWriter {
             inner: Arc::clone(&self.inner),
-            data_ready: Arc::new(AtomicBool::new(false)),
+            data_ready: Arc::clone(&self.data_ready),
         }
     }
 
@@ -35,7 +35,7 @@ impl<T> DataPort<T> {
     pub fn reader(&self) -> DataPortReader<T> {
         DataPortReader {
             inner: Arc::clone(&self.inner),
-            data_ready: Arc::new(AtomicBool::new(false)),
+            data_ready: Arc::clone(&self.data_ready),
         }
     }
 }

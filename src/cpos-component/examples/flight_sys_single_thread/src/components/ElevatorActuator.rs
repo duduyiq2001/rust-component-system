@@ -25,8 +25,8 @@ pub struct ElevatorActuatorContext {
 //faucet interfaces
 trait ElevatorActuatorInterface: BasicFaucet {
     fn get_angle(&self) -> f32;
-    fn raise(&self, degree: f32) -> Result<(), u8>;
-    fn lower(&self, degree: f32) -> Result<(), u8>;
+    fn raise(&mut self, degree: f32) -> Result<(), u8>;
+    fn lower(&mut self, degree: f32) -> Result<(), u8>;
 }
 // faucet interface param types
 #[derive(Clone, Default)]
@@ -62,12 +62,16 @@ impl BasicFaucet for ElevatorActuator {}
 impl ElevatorActuatorInterface for ElevatorActuator {
     fn get_angle(&self) -> f32 {
         // need implemenation
-        0.0
+        self.angle
     }
-    fn raise(&self, degree: f32) -> Result<(), u8> {
+    fn raise(&mut self, degree: f32) -> Result<(), u8> {
+        self.angle += degree;
+        eprintln!("angle being adjusted");
         Ok(())
     }
-    fn lower(&self, degree: f32) -> Result<(), u8> {
+    fn lower(&mut self, degree: f32) -> Result<(), u8> {
+        self.angle += degree;
+        eprintln!("angle being adjusted");
         Ok(())
     }
 }
@@ -124,7 +128,7 @@ impl BasicComponent for ElevatorActuator {}
 impl ActiveComponent for ElevatorActuator {
     // curstom implementation
     fn run(&mut self) -> Result<(), u8> {
-        println!("Actuator running!");
+        eprintln!("Actuator running!");
 
         // // handle requests
         // Move (take) the client handler out of self.
@@ -141,6 +145,7 @@ impl ActiveComponent for ElevatorActuator {
             >>::handle,
             self // pass self as the mutable parent.
         );
+        self.actuator_if = handler;
         Ok(())
     }
 }

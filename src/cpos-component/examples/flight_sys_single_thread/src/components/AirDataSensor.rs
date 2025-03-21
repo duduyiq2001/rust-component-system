@@ -19,7 +19,7 @@ pub struct AirDataSensorContext<'a> {
     pub altitute: f32,
     pub airspeed: f32,
     pub alt_buf: &'a DataPort<f32>,
-    pub alr_buf: &'a DataPort<f32>,
+    pub air_buf: &'a DataPort<f32>,
 }
 
 // faucet interfaces
@@ -46,7 +46,7 @@ impl ActiveComponent for AirDataSensor {
         self.update();
         self.send();
 
-        println!("Airdatase running!");
+        eprintln!("Airdatase running!");
 
         Ok(())
     }
@@ -60,7 +60,7 @@ impl AirDataSensor {
             sensor_if: AirDataSensorInterface {
                 alt_buf_writer: context.alt_buf.writer(),
                 // Make sure the field names match!
-                air_buf_writer: context.alr_buf.writer(),
+                air_buf_writer: context.air_buf.writer(),
             },
         }
     }
@@ -71,11 +71,11 @@ impl AirDataSensor {
         let cur_time: u64 = current_time();
         match cur_time {
             // acelerating on runway
-            0..=29 => {
+            0..=5 => {
                 self.airspeed += 10.1; //ft/s
             }
             // raise angle and lift
-            30..=60 => {
+            5..=10 => {
                 self.airspeed += 17.8;
                 self.altitute += 1000.1; //feet
             }

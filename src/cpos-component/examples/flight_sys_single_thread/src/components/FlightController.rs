@@ -179,12 +179,14 @@ impl StubManagerTrait<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfa
                         self.readchannel.reset();
                         return (*result).clone();
                     } else {
+                        self.readchannel.reset();
                         eprintln!("reading wrong result type");
                         return ElevatorActuatorInterfaceResultArgs::None;
                     }
                     //clear
                     self.readchannel.reset();
                 } else {
+                    self.readchannel.reset();
                     // for single thread we can just return a default value
                     eprintln!("reading empty result type");
                     return ElevatorActuatorInterfaceResultArgs::None;
@@ -199,14 +201,17 @@ impl StubManagerTrait<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfa
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let ElevatorActuatorInterfaceResultArgs::Lower(_) = *result {
+                        self.readchannel.reset();
                         return (*result).clone();
                     } else {
+                        self.readchannel.reset();
                         eprintln!("reading wrong result type");
                         return ElevatorActuatorInterfaceResultArgs::None;
                     }
                     //clear
                     self.readchannel.reset();
                 } else {
+                    self.readchannel.reset();
                     eprintln!("reading empty result type");
                     return ElevatorActuatorInterfaceResultArgs::None;
                 }
@@ -220,14 +225,17 @@ impl StubManagerTrait<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfa
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let ElevatorActuatorInterfaceResultArgs::Raise(_) = *result {
+                        self.readchannel.reset();
                         return (*result).clone();
                     } else {
+                        self.readchannel.reset();
                         eprintln!("reading wrong result type");
                         return ElevatorActuatorInterfaceResultArgs::None;
                     }
                     //clear
                     self.readchannel.reset();
                 } else {
+                    self.readchannel.reset();
                     eprintln!("reading empty result type");
                     return ElevatorActuatorInterfaceResultArgs::None;
                 }
@@ -250,7 +258,7 @@ impl ElevatorActuatorInterfaceStub for FlightController {
         {
             result
         } else {
-            0.0
+            -1.0
         }
     }
     fn raise(&self, degree: f32) -> Result<(), u8> {
@@ -276,7 +284,7 @@ impl ElevatorActuatorInterfaceStub for FlightController {
 }
 impl ActiveComponent for FlightController {
     fn run(&mut self) -> Result<(), u8> {
-        print!("FlightController running!");
+        eprint!("FlightController running!");
         // application implemenatations
         // // handle requests
         // Move (take) the client handler out of self.
@@ -297,6 +305,9 @@ impl ActiveComponent for FlightController {
             self // pass self as the mutable parent.
         );
         self.update();
+        // putting the handler back
+
+        self.fc_if = handler;
 
         Ok(())
     }
@@ -338,23 +349,27 @@ impl FlightController {
                 ideal_angle += *altitude;
             }
         }
-
-        // get current angle
-        let current_angle = self.get_angle();
-        /**
-         * sending the current information to the manual controller,
-         * determined by rate and the flag
-         */
-        // get current time
         let current_time = current_time();
-
-        if self.if_display && (current_time % (Self::UNIT_INTERVAL / self.rate) as u64) == 0 {
-            self.send(current_speed, current_altitude, current_angle);
+        if self.if_display && (current_time % self.rate as u64) == 0 {
+            // get adjusted rate
+            // let adjusted_angle = (ideal_angle - current_angle) * Self::ADJUST_RATE;
+            let adjusted_angle: f32 = 1.0;
+            // update angle // in single thread this method always get blocked
+            eprintln!("raise called");
+            self.raise(adjusted_angle);
+        } else {
+            // get current angle
+            let current_angle = self.get_angle();
+            eprintln!("send called");
+            /**
+             * sending the current information to the manual controller,
+             * determined by rate and the flag
+             */
+            // get current time
+            if (current_angle >= 0.0) {
+                self.send(current_speed, current_altitude, current_angle);
+            }
         }
-        // get adjusted rate
-        let adjusted_angle = (ideal_angle - current_angle) * Self::ADJUST_RATE;
-        // update angle
-        self.raise(adjusted_angle);
     }
 
     /** sending the data to client */

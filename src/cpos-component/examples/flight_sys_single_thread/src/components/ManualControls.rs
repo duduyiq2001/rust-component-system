@@ -124,12 +124,14 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                         self.readchannel.reset();
                         return (*result).clone();
                     } else {
+                        self.readchannel.reset();
                         eprintln!("reading wrong result type");
                         return FlightControllerInterfaceResultArgs::None;
                     }
                     //clear
                     self.readchannel.reset();
                 } else {
+                    self.readchannel.reset();
                     eprintln!("reading empty result type");
                     return FlightControllerInterfaceResultArgs::None;
                 }
@@ -143,14 +145,17 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let FlightControllerInterfaceResultArgs::SetRate(_) = *result {
+                        self.readchannel.reset();
                         return (*result).clone();
                     } else {
+                        self.readchannel.reset();
                         eprintln!("reading wrong result type");
                         return FlightControllerInterfaceResultArgs::None;
                     }
                     //clear
                     self.readchannel.reset();
                 } else {
+                    self.readchannel.reset();
                     eprintln!("reading empty result type");
                     return FlightControllerInterfaceResultArgs::None;
                 }
@@ -164,19 +169,23 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let FlightControllerInterfaceResultArgs::SetIfDisplay(_) = *result {
+                        self.readchannel.reset();
                         return (*result).clone();
                     } else {
+                        self.readchannel.reset();
                         eprintln!("reading wrong result type");
                         return FlightControllerInterfaceResultArgs::None;
                     }
                     //clear
                     self.readchannel.reset();
                 } else {
+                    self.readchannel.reset();
                     eprintln!("reading empty result type");
                     return FlightControllerInterfaceResultArgs::None;
                 }
             }
             _ => {
+                self.readchannel.reset();
                 eprintln!("dispatch encounters None argument!");
                 return FlightControllerInterfaceResultArgs::None;
             }
@@ -391,7 +400,7 @@ async fn async_take_input() -> String {
 #[async_trait]
 impl AsyncActiveComponent for ManualControls {
     fn async_run(&self) -> Result<(), u8> {
-        print!("Manual Control running!");
+        eprint!("Manual Control running!");
 
         // else we just need to log console output
         self.display_data()
@@ -402,6 +411,7 @@ impl AsyncActiveComponent for ManualControls {
         // task
         // check if needs to launch user handle input
         // task
+        eprintln!("async task is running!");
         self.process_input().await;
         Ok(())
     }
