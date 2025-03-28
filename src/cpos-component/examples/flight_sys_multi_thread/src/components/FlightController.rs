@@ -1,27 +1,21 @@
+use super::ElevatorActuator::ElevatorActuatorContext;
+use crate::components::ElevatorActuator::{
+    ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs,
+};
+use crate::helpers::conversion::string_to_fixed_array;
+use crate::helpers::utilities::current_time;
 use component_core::libs::component::{
-    ActiveComponent::ActiveComponent,
-    BasicComponent::BasicComponent,
+    ActiveComponent::MultiActiveComponent, BasicComponent::BasicComponent,
+};
+use component_core::libs::connector::DataPort::{DataPort, DataPortReader, DataPortWriter};
+use component_core::libs::connector::ProcedureCall::{CallArgs, ReturnArgs};
+use component_core::libs::connector::ProcedureCall::{
+    ClientHandler, ClientHandlerTrait, ClientListenerTrait, StubManager, StubManagerTrait,
 };
 use component_core::libs::context::Context::Context;
-use component_core::libs::connector::ProcedureCall::{
-    ClientHandler,
-    ClientHandlerTrait,
-    ClientListenerTrait,
-    StubManager,
-    StubManagerTrait,
-};
-use component_core::libs::connector::DataPort::{ DataPort, DataPortWriter, DataPortReader };
-use component_core::libs::faucet::{ BasicFaucet::BasicFaucet, BasicStub::BasicStub };
-use crate::components::ElevatorActuator::{
-    ElevatorActuatorInterfaceCallArgs,
-    ElevatorActuatorInterfaceResultArgs,
-};
-use crate::helpers::utilities::current_time;
-use component_core::libs::connector::ProcedureCall::{ CallArgs, ReturnArgs };
+use component_core::libs::faucet::{BasicFaucet::BasicFaucet, BasicStub::BasicStub};
 use component_core::utilities::io::BasicComponentReadWrite::ComponentReader;
 use component_core::utilities::io::BasicComponentReadWrite::ComponentWriter;
-use super::ElevatorActuator::ElevatorActuatorContext;
-use crate::helpers::conversion::string_to_fixed_array;
 
 // attribute struct
 
@@ -36,17 +30,13 @@ pub struct FlightController {
 pub struct FlightControllerContext<'a> {
     pub rate: u8,
     pub if_display: bool,
-    pub fc_if: ClientHandler<
-        FlightControllerInterfaceCallArgs,
-        FlightControllerInterfaceResultArgs
-    >,
+    pub fc_if:
+        ClientHandler<FlightControllerInterfaceCallArgs, FlightControllerInterfaceResultArgs>,
     pub message_buf: &'a DataPort<[char; 30]>,
     pub alt_buf: &'a DataPort<f32>,
     pub air_buf: &'a DataPort<f32>,
-    pub actuator: StubManager<
-        ElevatorActuatorInterfaceCallArgs,
-        ElevatorActuatorInterfaceResultArgs
-    >,
+    pub actuator:
+        StubManager<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs>,
 }
 
 // faucet interfaces
@@ -102,7 +92,6 @@ impl<'a> Context for FlightControllerContext<'a> {}
 
 impl BasicComponent for FlightController {}
 
-
 // Faucet implementations
 impl BasicFaucet for FlightController {}
 impl FlightControllerInterface for FlightController {
@@ -120,13 +109,14 @@ impl FlightControllerInterface for FlightController {
     }
 }
 
-impl ClientHandlerTrait<
-    FlightControllerInterfaceCallArgs,
-    FlightControllerInterfaceResultArgs,
-    FlightController
->
-for ClientHandler<FlightControllerInterfaceCallArgs, FlightControllerInterfaceResultArgs> {
-    fn handle(&mut self, reader: usize, writer: usize, parent: &mut FlightController) {
+impl
+    ClientHandlerTrait<
+        FlightControllerInterfaceCallArgs,
+        FlightControllerInterfaceResultArgs,
+        FlightController,
+    > for ClientHandler<FlightControllerInterfaceCallArgs, FlightControllerInterfaceResultArgs>
+{
+    fn handle(&self, reader: usize, writer: usize, parent: &mut FlightController) {
         // match on reader
 
         let readerport = &self.readchannels[reader];
@@ -137,44 +127,46 @@ for ClientHandler<FlightControllerInterfaceCallArgs, FlightControllerInterfaceRe
                 match *guard {
                     FlightControllerInterfaceCallArgs::GetRate {} => {
                         // call method
-                        writerport.write_value(
-                            FlightControllerInterfaceResultArgs::GetRate(parent.get_rate())
-                        );
+                        writerport.write_value(FlightControllerInterfaceResultArgs::GetRate(
+                            parent.get_rate(),
+                        ));
                     }
                     FlightControllerInterfaceCallArgs::SetRate { rate } => {
-                        writerport.write_value(
-                            FlightControllerInterfaceResultArgs::SetRate(parent.set_rate(rate))
-                        );
+                        writerport.write_value(FlightControllerInterfaceResultArgs::SetRate(
+                            parent.set_rate(rate),
+                        ));
                     }
                     FlightControllerInterfaceCallArgs::SetIfDisplay { flag } => {
-                        writerport.write_value(
-                            FlightControllerInterfaceResultArgs::SetIfDisplay(
-                                parent.set_if_display(flag)
-                            )
-                        );
+                        writerport.write_value(FlightControllerInterfaceResultArgs::SetIfDisplay(
+                            parent.set_if_display(flag),
+                        ));
                     }
                     FlightControllerInterfaceCallArgs::None => {
-                        print!("None is called on dataport!")
+                        eprintln!("None is called on dataport!")
                     }
                 }
             }
-            None => { print!("reading empty port actuator if!") }
+            None => {
+                eprintln!("reading empty port actuator if!")
+            }
         };
+        readerport.reset();
     }
 }
 
 impl StubManagerTrait<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs>
-for StubManager<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs> {
+    for StubManager<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs>
+{
     fn dispatch(
         &self,
-        call_args: ElevatorActuatorInterfaceCallArgs
+        call_args: ElevatorActuatorInterfaceCallArgs,
     ) -> ElevatorActuatorInterfaceResultArgs {
         match call_args {
             ElevatorActuatorInterfaceCallArgs::GetAngle {} => {
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                print!("waiting for response from elevatoractuator");
+                eprintln!("waiting for response from elevatoractuator");
                 // we disable blocked waiting for single thread context
                 while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
@@ -187,11 +179,13 @@ for StubManager<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResu
                         (*result).clone()
                     } else {
                         eprint!("reading wrong result type");
+                        self.readchannel.reset();
                         ElevatorActuatorInterfaceResultArgs::None
                     }
                 } else {
                     // for single thread we can just return a default value
                     eprint!("reading empty result type");
+                    self.readchannel.reset();
                     ElevatorActuatorInterfaceResultArgs::None
                 }
             }
@@ -199,18 +193,21 @@ for StubManager<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResu
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                print!("waiting for response from elevatoractuator");
+                eprintln!("waiting for response from elevatoractuator");
                 while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let ElevatorActuatorInterfaceResultArgs::Lower(_) = *result {
+                        self.readchannel.reset();
                         (*result).clone()
                     } else {
                         eprint!("reading wrong result type");
+                        self.readchannel.reset();
                         ElevatorActuatorInterfaceResultArgs::None
                     }
                 } else {
                     eprint!("reading empty result type");
+                    self.readchannel.reset();
                     ElevatorActuatorInterfaceResultArgs::None
                 }
             }
@@ -218,23 +215,27 @@ for StubManager<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResu
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                print!("waiting for response from elevatoractuator");
+                eprintln!("waiting for response from elevatoractuator");
                 while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let ElevatorActuatorInterfaceResultArgs::Raise(_) = *result {
+                        self.readchannel.reset();
                         (*result).clone()
                     } else {
                         eprint!("reading wrong result type");
+                        self.readchannel.reset();
                         ElevatorActuatorInterfaceResultArgs::None
                     }
                 } else {
                     eprint!("reading empty result type");
+                    self.readchannel.reset();
                     ElevatorActuatorInterfaceResultArgs::None
                 }
             }
             _ => {
                 eprint!("dispatch encounters None argument!");
+                self.readchannel.reset();
                 ElevatorActuatorInterfaceResultArgs::None
             }
         }
@@ -245,10 +246,9 @@ for StubManager<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResu
 impl BasicStub for FlightController {}
 impl ElevatorActuatorInterfaceStub for FlightController {
     fn get_angle(&self) -> f32 {
-        if
-            let ElevatorActuatorInterfaceResultArgs::GetAngle(result) = self.actuator.dispatch(
-                ElevatorActuatorInterfaceCallArgs::GetAngle {}
-            )
+        if let ElevatorActuatorInterfaceResultArgs::GetAngle(result) = self
+            .actuator
+            .dispatch(ElevatorActuatorInterfaceCallArgs::GetAngle {})
         {
             result
         } else {
@@ -256,21 +256,20 @@ impl ElevatorActuatorInterfaceStub for FlightController {
         }
     }
     fn raise(&self, degree: f32) -> Result<(), u8> {
-        if
-            let ElevatorActuatorInterfaceResultArgs::Raise(result) = self.actuator.dispatch(
-                ElevatorActuatorInterfaceCallArgs::Raise { degree: degree }
-            )
+        if let ElevatorActuatorInterfaceResultArgs::Raise(result) = self
+            .actuator
+            .dispatch(ElevatorActuatorInterfaceCallArgs::Raise { degree: degree })
         {
+            eprintln!("degree raised");
             result
         } else {
             Err(1)
         }
     }
     fn lower(&self, degree: f32) -> Result<(), u8> {
-        if
-            let ElevatorActuatorInterfaceResultArgs::Lower(result) = self.actuator.dispatch(
-                ElevatorActuatorInterfaceCallArgs::Lower { degree: degree }
-            )
+        if let ElevatorActuatorInterfaceResultArgs::Lower(result) = self
+            .actuator
+            .dispatch(ElevatorActuatorInterfaceCallArgs::Lower { degree: degree })
         {
             result
         } else {
@@ -278,13 +277,16 @@ impl ElevatorActuatorInterfaceStub for FlightController {
         }
     }
 }
-impl ActiveComponent for FlightController {
+impl MultiActiveComponent for FlightController {
     fn run(&mut self) -> Result<(), u8> {
-        println!("FlightController running!");
+        eprintln!("FlightController running!");
         // application implemenatations
         // // handle requests
         // Move (take) the client handler out of self.
-        let mut handler:ClientHandler<FlightControllerInterfaceCallArgs, FlightControllerInterfaceResultArgs> = std::mem::take(&mut self.fc_if);
+        let mut handler: ClientHandler<
+            FlightControllerInterfaceCallArgs,
+            FlightControllerInterfaceResultArgs,
+        > = std::mem::take(&mut self.fc_if);
         // Now there is no borrow conflict because self.actuator_if has been moved.
         handler.listen(
             <ClientHandler<
@@ -297,6 +299,7 @@ impl ActiveComponent for FlightController {
             >>::handle,
             self // pass self as the mutable parent.
         );
+        self.fc_if = handler;
         self.update();
 
         Ok(())
@@ -322,21 +325,20 @@ impl FlightController {
     /**
      ** user custom helper functions
      */
-    const ADJUST_RATE:f32 = 0.1;
-    const UNIT_INTERVAL:u8 = 30;
+    const ADJUST_RATE: f32 = 0.1;
+    const UNIT_INTERVAL: u8 = 30;
     fn update(&mut self) {
         // fetch altitude and speed from datasensor
-        let mut ideal_angle:f32 = 0.0;
-        let mut current_speed:Option<f32> = None;
-        let mut current_altitude:Option<f32> = None;    
-        if let Some(altitude) = self.sensor.alt_buf_reader.read_value(){
+        let mut ideal_angle: f32 = 0.0;
+        let mut current_speed: Option<f32> = None;
+        let mut current_altitude: Option<f32> = None;
+        if let Some(altitude) = self.sensor.alt_buf_reader.read_value() {
             current_altitude = Some(*altitude);
-            if let Some(airspeed) = self.sensor.air_buf_reader.read_value(){
+            if let Some(airspeed) = self.sensor.air_buf_reader.read_value() {
                 current_speed = Some(*airspeed);
                 ideal_angle += *altitude + *airspeed;
                 // fetch current angle
-            }
-            else{
+            } else {
                 ideal_angle += *altitude;
             }
         }
@@ -350,39 +352,37 @@ impl FlightController {
         // get current time
         let current_time = current_time();
 
-        if self.if_display && (current_time%(Self::UNIT_INTERVAL/self.rate) as u64) == 0{
-        self.send(current_speed,current_altitude,current_angle);
+        if self.if_display && current_time % (self.rate as u64) == 0 {
+            self.send(current_speed, current_altitude, current_angle);
         }
         // get adjusted rate
-        let adjusted_angle = (ideal_angle-current_angle)*Self::ADJUST_RATE;
+        let adjusted_angle = (ideal_angle - current_angle) * Self::ADJUST_RATE;
         // update angle
         self.raise(adjusted_angle);
-
-
     }
 
+    /** sending the data to client */
+    fn send(&self, current_speed: Option<f32>, current_alt: Option<f32>, current_angle: f32) {
+        // We reserve exactly 7 characters for speed and altitude,
+        // and 5 for the angle. For a Copy type (like f32), we format with one decimal.
+        // If the value is not available, we print "unknown" (which we right-align into 7 characters).
+        let speed_str = match current_speed {
+            Some(s) => format!("{:>7.1}", s),
+            None => format!("{:>7}", "unknown"),
+        };
+        let alt_str = match current_alt {
+            Some(a) => format!("{:>7.1}", a),
+            None => format!("{:>7}", "unknown"),
+        };
+        let angle_str = format!("{:>5.1}", current_angle);
 
-/** sending the data to client */
-    fn send(&self, current_speed:Option<f32>, current_alt:Option<f32>, current_angle:f32) {
+        // Now we build a message with labels. The fixed parts ("V:", " A:", " R:") add up to 2 + 3 + 3 = 8 characters.
+        // Total length = 8 + 7 + 7 + 5 = 27 characters, which is under 30.
+        let message = format!("V:{} A:{} R:{}", speed_str, alt_str, angle_str);
 
-    // We reserve exactly 7 characters for speed and altitude,
-    // and 5 for the angle. For a Copy type (like f32), we format with one decimal.
-    // If the value is not available, we print "unknown" (which we right-align into 7 characters).
-    let speed_str = match current_speed {
-        Some(s) => format!("{:>7.1}", s),
-        None    => format!("{:>7}", "unknown"),
-    };
-    let alt_str = match current_alt {
-        Some(a) => format!("{:>7.1}", a),
-        None    => format!("{:>7}", "unknown"),
-    };
-    let angle_str = format!("{:>5.1}", current_angle);
-    
-    // Now we build a message with labels. The fixed parts ("V:", " A:", " R:") add up to 2 + 3 + 3 = 8 characters.
-    // Total length = 8 + 7 + 7 + 5 = 27 characters, which is under 30.
-    let message = format!("V:{} A:{} R:{}", speed_str, alt_str, angle_str);
-    
-    // Send the message to messagebuf
-    self.fd_if.message_buf.write_value(string_to_fixed_array(&message));
+        // Send the message to messagebuf
+        self.fd_if
+            .message_buf
+            .write_value_overwrite(string_to_fixed_array(&message));
     }
 }

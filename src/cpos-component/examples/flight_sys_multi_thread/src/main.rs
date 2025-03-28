@@ -16,9 +16,9 @@ use component_core::libs::connector::ProcedureCall::{
 use std::sync::Arc;
 
 use component_core::utilities::deployer::{
-    AsyncSingleThreadDeployer::AsyncSingleThreadDeployer, BasicDeployer::BasicDeployer,
+    BasicDeployer::BasicDeployer, MultiThreadDeployer::MultiThreadDeployer,
 };
-use tokio;
+use helpers::utilities::increment_time;
 
 fn main() {
     // initialization
@@ -76,8 +76,8 @@ fn main() {
         ElevatorActuatorInterfaceResultArgs,
     >(
         &mut actuator_if_handler,
-        &actuator_conn_fc_param_port,
-        &actuator_conn_fc_result_port,
+        &actuator_conn_manual_param_port,
+        &actuator_conn_manual_result_port,
     );
     // FlightControllerInterface
 
@@ -114,7 +114,7 @@ fn main() {
     };
 
     let fc_inst_context = FlightControllerContext {
-        rate: 5, //every 5 seconds
+        rate: 2, //every 5 seconds
         if_display: true,
         fc_if: fc_if_handler,
         message_buf: &fc_inst_message_buf,
@@ -130,10 +130,10 @@ fn main() {
         control,
     };
     // initialize all components
-    let mut sensor_inst = AirDataSensor::initialize(sensor_inst_context);
-    let mut actuator_inst = ElevatorActuator::initialize(actuator_inst_context);
-    let mut fc_inst = FlightController::initialize(fc_inst_context);
-    let mut manual_inst = Arc::new(ManualControls::initialize(manual_inst_context));
+    let sensor_inst = AirDataSensor::initialize(sensor_inst_context);
+    let actuator_inst = ElevatorActuator::initialize(actuator_inst_context);
+    let fc_inst = FlightController::initialize(fc_inst_context);
+    let manual_inst = Arc::new(ManualControls::initialize(manual_inst_context));
 
     // configuration
     // loading config files and load different attributes values
@@ -141,11 +141,12 @@ fn main() {
     // can load deployment config as well
 
     // deployment
-    let mut deployer = AsyncSingleThreadDeployer::new();
+    let mut deployer = MultiThreadDeployer::new();
     deployer.add_sync_component(Box::new(sensor_inst));
     deployer.add_sync_component(Box::new(actuator_inst));
     deployer.add_sync_component(Box::new(fc_inst));
     deployer.add_async_component(manual_inst);
+    deployer.add_callback(Box::new(increment_time));
     // deploy
     &mut deployer.deploy();
 }

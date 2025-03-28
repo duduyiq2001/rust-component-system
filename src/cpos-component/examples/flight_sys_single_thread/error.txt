@@ -86,10 +86,16 @@ warning: module `BasicDeployer` should have a snake case name
 2 | pub mod BasicDeployer;
   |         ^^^^^^^^^^^^^ help: convert the identifier to snake case: `basic_deployer`
 
-warning: module `SingleThreadDeployer` should have a snake case name
+warning: module `MultiThreadDeployer` should have a snake case name
  --> core/src/utilities/deployer/mod.rs:3:9
   |
-3 | pub mod SingleThreadDeployer;
+3 | pub mod MultiThreadDeployer;
+  |         ^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `multi_thread_deployer`
+
+warning: module `SingleThreadDeployer` should have a snake case name
+ --> core/src/utilities/deployer/mod.rs:4:9
+  |
+4 | pub mod SingleThreadDeployer;
   |         ^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `single_thread_deployer`
 
 warning: unused `Result` that must be used
@@ -103,6 +109,18 @@ warning: unused `Result` that must be used
 help: use `let _ = ...` to ignore the resulting value
    |
 66 |                 let _ = self.components_sync[idx].run();
+   |                 +++++++
+
+warning: unused `Result` that must be used
+  --> core/src/utilities/deployer/MultiThreadDeployer.rs:44:17
+   |
+44 |                 component.run();
+   |                 ^^^^^^^^^^^^^^^
+   |
+   = note: this `Result` may be an `Err` variant, which should be handled
+help: use `let _ = ...` to ignore the resulting value
+   |
+44 |                 let _ = component.run();
    |                 +++++++
 
 warning: unused `Result` that must be used
@@ -123,8 +141,7 @@ warning: module `BasicComponentReadWrite` should have a snake case name
 1 | pub mod BasicComponentReadWrite;
   |         ^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `basic_component_read_write`
 
-warning: `component_core` (lib) generated 18 warnings (run `cargo fix --lib -p component_core` to apply 4 suggestions)
-   Compiling flight_sys_single_thread v0.1.0 (/home/deandu/CPOS/src/cpos-component/examples/flight_sys_single_thread)
+warning: `component_core` (lib) generated 20 warnings (run `cargo fix --lib -p component_core` to apply 4 suggestions)
 warning: unused import: `component_core::utilities::io::BasicComponentReadWrite::ComponentWriter`
  --> examples/flight_sys_single_thread/src/components/AirDataSensor.rs:8:5
   |
@@ -601,7 +618,7 @@ help: use `let _ = ...` to ignore the resulting value
     |             +++++++
 
 warning: `flight_sys_single_thread` (bin "flight_sys_single_thread") generated 58 warnings (run `cargo fix --bin "flight_sys_single_thread"` to apply 33 suggestions)
-    Finished dev [unoptimized + debuginfo] target(s) in 0.40s
+    Finished dev [unoptimized + debuginfo] target(s) in 0.02s
      Running `/home/deandu/CPOS/src/cpos-component/target/debug/flight_sys_single_thread`
 Airdatase running!
 Actuator running!
@@ -644,33 +661,3 @@ angle being adjusted
 FlightController running!waiting for response from elevatoractuator
 reading wrong result type
 send called
-Manual Control running!Airdatase running!
-Actuator running!
-handling request at index 1
-FlightController running!waiting for response from elevatoractuator
-send called
-Manual Control running!Airdatase running!
-Actuator running!
-handling request at index 0
-FlightController running!raise called
-waiting for response from elevatoractuator
-reading wrong result type
-Manual Control running!Airdatase running!
-Actuator running!
-handling request at index 1
-angle being adjusted
-FlightController running!waiting for response from elevatoractuator
-reading wrong result type
-send called
-Manual Control running!Airdatase running!
-Actuator running!
-handling request at index 0
-FlightController running!waiting for response from elevatoractuator
-send called
-Manual Control running!Airdatase running!
-Actuator running!
-handling request at index 1
-FlightController running!raise called
-waiting for response from elevatoractuator
-reading wrong result type
-Manual Control running!

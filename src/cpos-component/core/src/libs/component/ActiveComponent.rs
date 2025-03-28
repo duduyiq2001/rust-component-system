@@ -24,3 +24,21 @@ pub trait AsyncActiveComponent: BasicComponent + Send + Sync {
         return true;
     }
 }
+
+pub trait MultiAsyncActiveComponent: BasicComponent + Send + Sync {
+    /**
+     * a asychronous task
+     */
+    fn async_run(&self) -> Result<(), u8>;
+    fn async_task(&self) -> Result<(), u8>;
+    fn is_active(&self) -> bool {
+        return true;
+    }
+}
+pub trait MultiActiveComponent: BasicComponent + Send + Sync {
+    // run method should return results
+    fn run(&mut self) -> Result<(), u8>;
+    fn is_active(&self) -> bool {
+        return true;
+    }
+}

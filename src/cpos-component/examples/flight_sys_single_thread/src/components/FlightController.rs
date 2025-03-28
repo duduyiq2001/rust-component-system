@@ -116,7 +116,7 @@ impl
         FlightController,
     > for ClientHandler<FlightControllerInterfaceCallArgs, FlightControllerInterfaceResultArgs>
 {
-    fn handle(&mut self, reader: usize, writer: usize, parent: &mut FlightController) {
+    fn handle(&self, reader: usize, writer: usize, parent: &mut FlightController) {
         // match on reader
 
         let readerport = &self.readchannels[reader];

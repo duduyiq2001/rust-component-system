@@ -1,12 +1,11 @@
+use crate::helpers::utilities::current_time;
 use component_core::libs::component::{
-    ActiveComponent::ActiveComponent,
-    BasicComponent::BasicComponent,
+    ActiveComponent::MultiActiveComponent, BasicComponent::BasicComponent,
 };
+use component_core::libs::connector::DataPort::{DataPort, DataPortWriter};
 use component_core::libs::context::Context::Context;
-use component_core::libs::connector::DataPort::{ DataPort, DataPortWriter };
 use component_core::libs::faucet::BasicFaucet::BasicFaucet;
 use component_core::utilities::io::BasicComponentReadWrite::ComponentWriter;
-use crate::helpers::utilities::{ current_time };
 // attribute struct
 pub struct AirDataSensor {
     altitute: f32,
@@ -37,7 +36,7 @@ impl<'a> Context for AirDataSensorContext<'a> {}
 
 impl BasicComponent for AirDataSensor {}
 const TIME_BLOCK: u64 = 30;
-impl ActiveComponent for AirDataSensor {
+impl MultiActiveComponent for AirDataSensor {
     // curstom implementation
     fn run(&mut self) -> Result<(), u8> {
         /**
@@ -47,7 +46,7 @@ impl ActiveComponent for AirDataSensor {
         self.update();
         self.send();
 
-        print!("Airdatase running!");
+        eprintln!("Airdatase running!");
 
         Ok(())
     }
@@ -72,33 +71,35 @@ impl AirDataSensor {
         let cur_time: u64 = current_time();
         match cur_time {
             // acelerating on runway
-            0..=29 => {
+            0..=5 => {
                 self.airspeed += 10.1; //ft/s
             }
             // raise angle and lift
-            30..=60 => {
+            5..=30 => {
                 self.airspeed += 17.8;
                 self.altitute += 1000.1; //feet
             }
             // reaching cuising altitude
             //30000 feet
-            _ => {
-                match (cur_time / TIME_BLOCK) % 2 {
-                    0 => {
-                        self.airspeed += 1.1;
-                        self.altitute += 2.1;
-                    }
-                    _ => {
-                        self.airspeed += 1.1;
-                        self.altitute += 2.1;
-                    }
+            _ => match (cur_time / TIME_BLOCK) % 2 {
+                0 => {
+                    self.airspeed += 1.1;
+                    self.altitute += 2.1;
                 }
-            }
+                _ => {
+                    self.airspeed += 1.1;
+                    self.altitute += 2.1;
+                }
+            },
         }
     }
     fn send(&self) {
-        self.sensor_if.air_buf_writer.write_value(self.airspeed);
-        self.sensor_if.alt_buf_writer.write_value(self.altitute);
+        self.sensor_if
+            .air_buf_writer
+            .write_value_overwrite(self.airspeed);
+        self.sensor_if
+            .alt_buf_writer
+            .write_value_overwrite(self.altitute);
     }
 }
 

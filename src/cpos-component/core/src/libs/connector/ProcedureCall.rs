@@ -82,7 +82,7 @@ pub struct ClientHandler<T: CallArgs, R: ReturnArgs> {
 *
 */
 pub trait ClientHandlerTrait<T: CallArgs, R: ReturnArgs, C: BasicComponent> {
-    fn handle(&mut self, reader: usize, writer: usize, parent: &mut C);
+    fn handle(&self, reader: usize, writer: usize, parent: &mut C);
 }
 pub trait ClientListenerTrait<T: CallArgs, R: ReturnArgs> {
     /**
@@ -96,7 +96,7 @@ pub trait ClientListenerTrait<T: CallArgs, R: ReturnArgs> {
     // needs more advanced dataport : asyncdataport?
     fn listen<F, C>(&mut self, handler: F, parent: &mut C)
     where
-        F: FnMut(&mut Self, usize, usize, &mut C),
+        F: FnMut(&Self, usize, usize, &mut C),
         C: BasicComponent;
 }
 
@@ -123,7 +123,7 @@ impl<T: CallArgs, R: ReturnArgs> ClientHandler<T, R> {
 impl<T: CallArgs, R: ReturnArgs> ClientListenerTrait<T, R> for ClientHandler<T, R> {
     fn listen<F, C>(&mut self, mut handler: F, parent: &mut C)
     where
-        F: FnMut(&mut Self, usize, usize, &mut C),
+        F: FnMut(&Self, usize, usize, &mut C),
         C: BasicComponent,
     {
         let n = self.readchannels.len();

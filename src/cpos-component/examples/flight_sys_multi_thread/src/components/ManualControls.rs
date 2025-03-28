@@ -6,7 +6,7 @@ use crate::components::FlightController::{
     FlightControllerInterfaceResultArgs,
 };
 use component_core::libs::component::{
-    ActiveComponent::AsyncActiveComponent, BasicComponent::BasicComponent,
+    ActiveComponent::MultiAsyncActiveComponent, BasicComponent::BasicComponent,
 };
 use component_core::libs::connector::DataPort::{DataPort, DataPortReader};
 use component_core::libs::connector::ProcedureCall::{
@@ -18,14 +18,9 @@ use component_core::utilities::io::BasicComponentReadWrite::ComponentReader;
 use component_core::utilities::io::BasicComponentReadWrite::ComponentWriter;
 use std::fs::File;
 use std::fs::OpenOptions;
-use std::io::{stdin, BufWriter, Write};
-
-use async_trait::async_trait;
-use futures::future::BoxFuture;
+use std::io::{stdin, BufRead, BufReader, BufWriter, Write};
 use std::os::unix::fs::FileExt;
 use std::sync::Arc;
-use tokio::io::{self, AsyncBufReadExt, AsyncReadExt, BufReader};
-use tokio::{spawn, task};
 const LOG_ERROR: u8 = 1;
 
 // With this:
@@ -113,7 +108,7 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                print!("waiting for response from elevatoractuator");
+                eprintln!("waiting for response from elevatoractuator");
                 while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
@@ -125,10 +120,12 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                         (*result).clone()
                     } else {
                         eprint!("reading wrong result type");
+                        self.readchannel.reset();
                         FlightControllerInterfaceResultArgs::None
                     }
                 } else {
                     eprint!("reading empty result type");
+                    self.readchannel.reset();
                     FlightControllerInterfaceResultArgs::None
                 }
             }
@@ -136,18 +133,21 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                print!("waiting for response from elevatoractuator");
+                eprintln!("waiting for response from elevatoractuator");
                 while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let FlightControllerInterfaceResultArgs::SetRate(_) = *result {
+                        self.readchannel.reset();
                         (*result).clone()
                     } else {
                         eprint!("reading wrong result type");
+                        self.readchannel.reset();
                         FlightControllerInterfaceResultArgs::None
                     }
                 } else {
                     eprint!("reading empty result type");
+                    self.readchannel.reset();
                     FlightControllerInterfaceResultArgs::None
                 }
             }
@@ -155,23 +155,27 @@ impl StubManagerTrait<FlightControllerInterfaceCallArgs, FlightControllerInterfa
                 // write to port
                 self.writechannel.write_value(call_args);
                 // wait for results
-                print!("waiting for response from elevatoractuator");
+                eprintln!("waiting for response from elevatoractuator");
                 while !self.readchannel.is_ready() {}
                 if let Some(result) = self.readchannel.read_value() {
                     // making sure result is the correct type
                     if let FlightControllerInterfaceResultArgs::SetIfDisplay(_) = *result {
+                        self.readchannel.reset();
                         (*result).clone()
                     } else {
                         eprint!("reading wrong result type");
+                        self.readchannel.reset();
                         FlightControllerInterfaceResultArgs::None
                     }
                 } else {
                     eprint!("reading empty result type");
+                    self.readchannel.reset();
                     FlightControllerInterfaceResultArgs::None
                 }
             }
             _ => {
                 eprint!("dispatch encounters None argument!");
+                self.readchannel.reset();
                 FlightControllerInterfaceResultArgs::None
             }
         }
@@ -254,20 +258,20 @@ impl ManualControls {
         println!("type a floating point number: (above zero)");
     }
 
-    async fn process_input(&self) {
+    fn process_input(&self) {
         Self::provide_prompt();
-        let choice = async_take_input().await;
+        let choice = async_take_input();
 
         println!("You entered: {}", choice);
-        self.handle_choice(choice).await;
+        self.handle_choice(choice);
     }
 
-    async fn handle_choice(&self, choice: String) {
+    fn handle_choice(&self, choice: String) {
         Self::provide_prompt();
         match choice.as_str() {
             "a" => {
                 Self::prompt_a();
-                match async_take_input().await.as_str() {
+                match async_take_input().as_str() {
                     "a" => match self.set_if_display(true) {
                         Ok(()) => {
                             print!("set display succeeded")
@@ -291,7 +295,7 @@ impl ManualControls {
             }
             "b" => {
                 Self::prompt_b();
-                match async_take_input().await.parse::<u8>() {
+                match async_take_input().parse::<u8>() {
                     Ok(num) => match self.set_rate(num) {
                         Ok(()) => {
                             print!("set rate succeeded")
@@ -307,7 +311,7 @@ impl ManualControls {
             }
             "c" => {
                 Self::prompt_c();
-                match async_take_input().await.parse::<f32>() {
+                match async_take_input().parse::<f32>() {
                     Ok(num) => match self.raise(num) {
                         Ok(()) => {
                             print!("raise succeeded")
@@ -323,7 +327,7 @@ impl ManualControls {
             }
             "d" => {
                 Self::prompt_c();
-                match async_take_input().await.parse::<f32>() {
+                match async_take_input().parse::<f32>() {
                     Ok(num) => match self.lower(num) {
                         Ok(()) => {
                             print!("lower succeeded")
@@ -370,31 +374,27 @@ impl ManualControls {
     }
 }
 
-async fn async_take_input() -> String {
-    let mut stdin = BufReader::new(io::stdin()); // Async stdin!
+fn async_take_input() -> String {
+    let mut stdin = BufReader::new(stdin()); // Async stdin!
     let mut input = String::new();
-    stdin
-        .read_line(&mut input)
-        .await
-        .expect("Failed to read line");
+    stdin.read_line(&mut input).expect("Failed to read line");
     input.trim().to_string()
 }
 
-#[async_trait]
-impl AsyncActiveComponent for ManualControls {
+impl MultiAsyncActiveComponent for ManualControls {
     fn async_run(&self) -> Result<(), u8> {
-        print!("Manual Control running!");
+        eprintln!("Manual Control running!");
 
         // else we just need to log console output
         self.display_data()
     }
 
-    async fn async_task(&self) -> Result<(), u8> {
+    fn async_task(&self) -> Result<(), u8> {
         // check if needs to launch user handle input
         // task
         // check if needs to launch user handle input
         // task
-        self.process_input().await;
+        self.process_input();
         Ok(())
     }
 }

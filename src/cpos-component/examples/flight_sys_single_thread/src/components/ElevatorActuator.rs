@@ -83,7 +83,7 @@ impl
         ElevatorActuator,
     > for ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs>
 {
-    fn handle(&mut self, reader: usize, writer: usize, parent: &mut ElevatorActuator) {
+    fn handle(&self, reader: usize, writer: usize, parent: &mut ElevatorActuator) {
         // match on reader
 
         let readerport = &self.readchannels[reader];
