@@ -1,0 +1,1409 @@
+warning: unused import: `crate::libs::context::Context::Context`
+ --> core/src/libs/component/BasicComponent.rs:1:5
+  |
+1 | use crate::libs::context::Context::Context;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: unused imports: `Arc`, `RwLock`
+ --> core/src/libs/component/ActiveComponent.rs:3:17
+  |
+3 | use std::sync::{Arc, RwLock};
+  |                 ^^^  ^^^^^^
+
+warning: struct `MultiSlotPort` is never constructed
+ --> core/src/libs/connector/MultiSlotPort.rs:5:8
+  |
+5 | struct MultiSlotPort<T> {
+  |        ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` on by default
+
+warning: struct `MultiSlotPortReader` is never constructed
+  --> core/src/libs/connector/MultiSlotPort.rs:12:8
+   |
+12 | struct MultiSlotPortReader<T> {
+   |        ^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `new`, `writer`, and `reader` are never used
+  --> core/src/libs/connector/MultiSlotPort.rs:17:12
+   |
+15 | impl<T> MultiSlotPort<T> {
+   | ------------------------ associated items in this implementation
+16 |     /// Create a new dataport with initial data
+17 |     pub fn new(size: usize) -> Self {
+   |            ^^^
+...
+24 |     pub fn writer(&self) -> MultiSlotPortWriter<T> {
+   |            ^^^^^^
+...
+31 |     pub fn reader(&self) -> MultiSlotPortReader<T> {
+   |            ^^^^^^
+
+warning: method `force_push` is never used
+  --> core/src/libs/connector/MultiSlotPort.rs:56:8
+   |
+55 | impl<T: std::fmt::Debug> MultiSlotPortWriter<T> {
+   | ----------------------------------------------- method in this implementation
+56 |     fn force_push(&self, new_data: T) {
+   |        ^^^^^^^^^^
+
+warning: method `read_queue` is never used
+  --> core/src/libs/connector/MultiSlotPort.rs:68:8
+   |
+62 | impl<T: std::fmt::Debug> MultiSlotPortReader<T> {
+   | ----------------------------------------------- method in this implementation
+...
+68 |     fn read_queue(&self) -> Option<T> {
+   |        ^^^^^^^^^^
+
+warning: module `BasicComponent` should have a snake case name
+ --> core/src/libs/component/mod.rs:1:9
+  |
+1 | pub mod BasicComponent;
+  |         ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `basic_component`
+  |
+  = note: `#[warn(non_snake_case)]` on by default
+
+warning: module `ActiveComponent` should have a snake case name
+ --> core/src/libs/component/mod.rs:2:9
+  |
+2 | pub mod ActiveComponent;
+  |         ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `active_component`
+
+warning: module `PassiveComponent` should have a snake case name
+ --> core/src/libs/component/mod.rs:3:9
+  |
+3 | pub mod PassiveComponent;
+  |         ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `passive_component`
+
+warning: module `Context` should have a snake case name
+ --> core/src/libs/context/mod.rs:1:9
+  |
+1 | pub mod Context;
+  |         ^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `context`
+
+warning: module `DataPort` should have a snake case name
+ --> core/src/libs/connector/mod.rs:1:9
+  |
+1 | pub mod DataPort;
+  |         ^^^^^^^^ help: convert the identifier to snake case: `data_port`
+
+warning: module `MultiSlotPort` should have a snake case name
+ --> core/src/libs/connector/mod.rs:2:9
+  |
+2 | pub mod MultiSlotPort;
+  |         ^^^^^^^^^^^^^ help: convert the identifier to snake case: `multi_slot_port`
+
+warning: module `ProcedureCall` should have a snake case name
+ --> core/src/libs/connector/mod.rs:3:9
+  |
+3 | pub mod ProcedureCall;
+  |         ^^^^^^^^^^^^^ help: convert the identifier to snake case: `procedure_call`
+
+warning: module `BasicFaucet` should have a snake case name
+ --> core/src/libs/faucet/mod.rs:1:9
+  |
+1 | pub mod BasicFaucet;
+  |         ^^^^^^^^^^^ help: convert the identifier to snake case: `basic_faucet`
+
+warning: module `BasicStub` should have a snake case name
+ --> core/src/libs/faucet/mod.rs:2:9
+  |
+2 | pub mod BasicStub;
+  |         ^^^^^^^^^ help: convert the identifier to snake case: `basic_stub`
+
+warning: module `AsyncSingleThreadDeployer` should have a snake case name
+ --> core/src/utilities/deployer/mod.rs:1:9
+  |
+1 | pub mod AsyncSingleThreadDeployer;
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `async_single_thread_deployer`
+
+warning: module `BasicDeployer` should have a snake case name
+ --> core/src/utilities/deployer/mod.rs:2:9
+  |
+2 | pub mod BasicDeployer;
+  |         ^^^^^^^^^^^^^ help: convert the identifier to snake case: `basic_deployer`
+
+warning: module `MultiThreadDeployer` should have a snake case name
+ --> core/src/utilities/deployer/mod.rs:3:9
+  |
+3 | pub mod MultiThreadDeployer;
+  |         ^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `multi_thread_deployer`
+
+warning: module `SingleThreadDeployer` should have a snake case name
+ --> core/src/utilities/deployer/mod.rs:4:9
+  |
+4 | pub mod SingleThreadDeployer;
+  |         ^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `single_thread_deployer`
+
+warning: unused `Result` that must be used
+  --> core/src/utilities/deployer/AsyncSingleThreadDeployer.rs:66:17
+   |
+66 |                 self.components_sync[idx].run();
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this `Result` may be an `Err` variant, which should be handled
+   = note: `#[warn(unused_must_use)]` on by default
+help: use `let _ = ...` to ignore the resulting value
+   |
+66 |                 let _ = self.components_sync[idx].run();
+   |                 +++++++
+
+warning: unused `Result` that must be used
+  --> core/src/utilities/deployer/MultiThreadDeployer.rs:44:17
+   |
+44 |                 component.run();
+   |                 ^^^^^^^^^^^^^^^
+   |
+   = note: this `Result` may be an `Err` variant, which should be handled
+help: use `let _ = ...` to ignore the resulting value
+   |
+44 |                 let _ = component.run();
+   |                 +++++++
+
+warning: unused `Result` that must be used
+  --> core/src/utilities/deployer/SingleThreadDeployer.rs:50:13
+   |
+50 |             self.components[idx].run();
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this `Result` may be an `Err` variant, which should be handled
+help: use `let _ = ...` to ignore the resulting value
+   |
+50 |             let _ = self.components[idx].run();
+   |             +++++++
+
+warning: module `BasicComponentReadWrite` should have a snake case name
+ --> core/src/utilities/io/mod.rs:1:9
+  |
+1 | pub mod BasicComponentReadWrite;
+  |         ^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `basic_component_read_write`
+
+warning: `component_core` (lib) generated 24 warnings (run `cargo fix --lib -p component_core` to apply 2 suggestions)
+warning: unused import: `component_core::utilities::io::BasicComponentReadWrite::ComponentWriter`
+ --> examples/flight_sys_multi_thread/src/components/AirDataSensor.rs:8:5
+  |
+8 | use component_core::utilities::io::BasicComponentReadWrite::ComponentWrit...
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: unused doc comment
+  --> examples/flight_sys_multi_thread/src/components/AirDataSensor.rs:42:9
+   |
+42 | /         /**
+43 | |         custom run logic
+44 | |         */
+   | |__________^
+45 |           // updating attributes
+46 |           self.update();
+   |           ------------- rustdoc does not generate documentation for expressions
+   |
+   = help: use `/* */` for a plain comment
+   = note: `#[warn(unused_doc_comments)]` on by default
+
+warning: unused imports: `DataPortReader`, `DataPortWriter`
+ --> examples/flight_sys_multi_thread/src/components/ElevatorActuator.rs:4:49
+  |
+4 | ...or::DataPort::{DataPortReader, DataPortWriter};
+  |                   ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused import: `StubManager`
+ --> examples/flight_sys_multi_thread/src/components/ElevatorActuator.rs:7:41
+  |
+7 |     ClientHandler, ClientListenerTrait, StubManager,
+  |                                         ^^^^^^^^^^^
+
+warning: unused import: `BasicStub::BasicStub`
+  --> examples/flight_sys_multi_thread/src/components/ElevatorActuator.rs:10:62
+   |
+10 | ...aucet::BasicFaucet, BasicStub::BasicStub};
+   |                        ^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `super::ElevatorActuator::ElevatorActuatorContext`
+ --> examples/flight_sys_multi_thread/src/components/FlightController.rs:1:5
+  |
+1 | use super::ElevatorActuator::ElevatorActuatorContext;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused doc comment
+   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:175:25
+    |
+175 | /                         /**
+176 | |                          * Very important!!!!
+177 | |                          */
+    | |___________________________^
+178 |                           self.readchannel.reset();
+    |                           ------------------------ rustdoc does not generate documentation for expressions
+    |
+    = help: use `/* */` for a plain comment
+
+warning: unused doc comment
+   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:348:9
+    |
+348 | /         /**
+349 | |          * sending the current information to the manual con...
+350 | |          * determined by rate and the flag
+351 | |          */
+    | |___________^
+352 |           // get current time
+353 |           let current_time = current_time();
+    |           ---------------------------------- rustdoc does not generate documentation for statements
+    |
+    = help: use `/* */` for a plain comment
+
+warning: unused import: `ClientHandler`
+  --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:13:5
+   |
+13 |     ClientHandler, StubManager, StubManagerTrait,
+   |     ^^^^^^^^^^^^^
+
+warning: unused import: `BasicFaucet::BasicFaucet`
+  --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:16:36
+   |
+16 | use component_core::libs::faucet::{BasicFaucet::BasicFaucet, Ba...
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `BufWriter`
+  --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:21:42
+   |
+21 | use std::io::{stdin, BufRead, BufReader, BufWriter, Write};
+   |                                          ^^^^^^^^^
+
+warning: unused import: `std::sync::Arc`
+  --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:23:5
+   |
+23 | use std::sync::Arc;
+   |     ^^^^^^^^^^^^^^
+
+warning: unused doc comment
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:116:25
+    |
+116 | /                         /**
+117 | |                          * Very important!!!!
+118 | |                          */
+    | |___________________________^
+119 |                           self.readchannel.reset();
+    |                           ------------------------ rustdoc does not generate documentation for expressions
+    |
+    = help: use `/* */` for a plain comment
+
+warning: unused imports: `DataPortReader`, `DataPortWriter`
+  --> examples/flight_sys_multi_thread/src/main.rs:12:59
+   |
+12 | ...rt::{DataPort, DataPortReader, DataPortWriter};
+   |                   ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+
+warning: unused imports: `CallArgs`, `ReturnArgs`, `StubManager`
+  --> examples/flight_sys_multi_thread/src/main.rs:14:25
+   |
+14 | ...ager, CallArgs, ClientHandler, ReturnArgs, StubManager,
+   |          ^^^^^^^^                 ^^^^^^^^^^  ^^^^^^^^^^^
+
+warning: unused doc comment
+  --> examples/flight_sys_multi_thread/src/main.rs:27:5
+   |
+27 | /     /**
+28 | |      * note naming connection for all dataport connections or rpc connecti...
+29 | |      * instance_name_connector_name
+30 | |      */
+   | |_______^
+...
+33 |       let sensor_inst_alt_buf: DataPort<f32> = DataPort::<f32>::new(0.0);
+   |       ------------------------------------------------------------------- rustdoc does not generate documentation for statements
+   |
+   = help: use `/* */` for a plain comment
+
+warning: unused import: `Write`
+  --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:21:53
+   |
+21 | use std::io::{stdin, BufRead, BufReader, BufWriter, Write};
+   |                                                     ^^^^^
+
+warning: multiple patterns overlap on their endpoints
+  --> examples/flight_sys_multi_thread/src/components/AirDataSensor.rs:78:13
+   |
+74 |             0..=5 => {
+   |             ----- this range overlaps on `5_u64`...
+...
+78 |             5..=30 => {
+   |             ^^^^^^ ... with this range
+   |
+   = note: you likely meant to write mutually exclusive ranges
+   = note: `#[warn(overlapping_range_endpoints)]` on by default
+
+warning: unused variable: `degree`
+   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:192:56
+    |
+192 | ...er { degree } => {
+    |         ^^^^^^ help: try ignoring the field: `degree: _`
+    |
+    = note: `#[warn(unused_variables)]` on by default
+
+warning: unused variable: `degree`
+   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:214:56
+    |
+214 | ...se { degree } => {
+    |         ^^^^^^ help: try ignoring the field: `degree: _`
+
+warning: unused variable: `rate`
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:132:58
+    |
+132 | ...Rate { rate } => {
+    |           ^^^^ help: try ignoring the field: `rate: _`
+
+warning: unused variable: `flag`
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:154:63
+    |
+154 | ...play { flag } => {
+    |           ^^^^ help: try ignoring the field: `flag: _`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:279:29
+    |
+279 |                         Err(e) => {
+    |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:287:29
+    |
+287 |                         Err(e) => {
+    |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:303:29
+    |
+303 |                         Err(e) => {
+    |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:307:25
+    |
+307 |                     Err(e) => {
+    |                         ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:319:29
+    |
+319 |                         Err(e) => {
+    |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:323:25
+    |
+323 |                     Err(e) => {
+    |                         ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:335:29
+    |
+335 |                         Err(e) => {
+    |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `e`
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:339:25
+    |
+339 |                     Err(e) => {
+    |                         ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: associated constant `UNIT_INTERVAL` is never used
+   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:329:11
+    |
+308 | impl FlightController {
+    | --------------------- associated constant in this implementation
+...
+329 |     const UNIT_INTERVAL: u8 = 30;
+    |           ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` on by default
+
+warning: field `if_prompt` is never read
+  --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:34:5
+   |
+29 | pub struct ManualControls {
+   |            -------------- field in this struct
+...
+34 |     if_prompt: bool,
+   |     ^^^^^^^^^
+
+warning: unused borrow that must be used
+   --> examples/flight_sys_multi_thread/src/main.rs:151:5
+    |
+151 |     &mut deployer.deploy();
+    |     ^^^^^^^^^^^^^^^^^^^^^^ the borrow produces a value
+    |
+    = note: `#[warn(unused_must_use)]` on by default
+help: use `let _ = ...` to ignore the resulting value
+    |
+151 |     let _ = &mut deployer.deploy();
+    |     +++++++
+
+warning: module `AirDataSensor` should have a snake case name
+ --> examples/flight_sys_multi_thread/src/components/mod.rs:1:9
+  |
+1 | pub mod AirDataSensor;
+  |         ^^^^^^^^^^^^^ help: convert the identifier to snake case: `air_data_sensor`
+  |
+  = note: `#[warn(non_snake_case)]` on by default
+
+warning: module `ElevatorActuator` should have a snake case name
+ --> examples/flight_sys_multi_thread/src/components/mod.rs:2:9
+  |
+2 | pub mod ElevatorActuator;
+  |         ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `elevator_actuator`
+
+warning: module `FlightController` should have a snake case name
+ --> examples/flight_sys_multi_thread/src/components/mod.rs:3:9
+  |
+3 | pub mod FlightController;
+  |         ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `flight_controller`
+
+warning: module `ManualControls` should have a snake case name
+ --> examples/flight_sys_multi_thread/src/components/mod.rs:4:9
+  |
+4 | pub mod ManualControls;
+  |         ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `manual_controls`
+
+warning: unused `Result` that must be used
+   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:361:9
+    |
+361 |         self.raise(adjusted_angle);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this `Result` may be an `Err` variant, which should be handled
+help: use `let _ = ...` to ignore the resulting value
+    |
+361 |         let _ = self.raise(adjusted_angle);
+    |         +++++++
+
+warning: `flight_sys_multi_thread` (bin "flight_sys_multi_thread") generated 38 warnings (run `cargo fix --bin "flight_sys_multi_thread"` to apply 23 suggestions)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.02s
+     Running `/home/deandu/CPOS/src/cpos-component/target/debug/flight_sys_multi_thread`
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 1
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 2
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 3
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 4
+Airdatase running!
+Actuator running!
+handling request at index 0
+Manual Control running!
+waiting for response from elevatoractuator
+current time: 5
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 6
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 7
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 8
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 9
+Manual Control running!
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 10
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 11
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 12
+Manual Control running!
+Actuator running!
+Airdatase running!
+current time: 13
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+waiting for response from elevatoractuator
+current time: 14
+Actuator running!
+handling request at index 1
+handling request at index 0
+Airdatase running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 15
+Manual Control running!
+Airdatase running!
+current time: 16
+FlightController running!
+Actuator running!
+waiting for response from elevatoractuator
+handling request at index 0
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 17
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 18
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 19
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 20
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 21
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 22
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 23
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 24
+Airdatase running!
+Manual Control running!
+current time: 25
+Airdatase running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 26
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+current time: 27
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 28
+Manual Control running!
+waiting for response from elevatoractuator
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Actuator running!
+handling request at index 0
+handling request at index 1
+waiting for response from elevatoractuator
+current time: 29
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 30
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+Airdatase running!
+waiting for response from elevatoractuator
+current time: 31
+Manual Control running!
+current time: 32
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 33
+Actuator running!
+FlightController running!
+Airdatase running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 34
+Airdatase running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 35
+Manual Control running!
+Airdatase running!
+Actuator running!
+current time: 36
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 37
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 38
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Actuator running!
+handling request at index 0
+current time: 39
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 40
+Manual Control running!
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 41
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 42
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 43
+Manual Control running!
+Actuator running!
+current time: 44
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 45
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 46
+Manual Control running!
+Actuator running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 47
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 48
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 49
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+Airdatase running!
+waiting for response from elevatoractuator
+current time: 50
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 51
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+Airdatase running!
+waiting for response from elevatoractuator
+current time: 52
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 53
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 54
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 55
+Manual Control running!
+Airdatase running!
+FlightController running!
+Actuator running!
+waiting for response from elevatoractuator
+current time: 56
+handling request at index 0
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 57
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 58
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 59
+Manual Control running!
+Actuator running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 60
+Manual Control running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+handling request at index 1
+waiting for response from elevatoractuator
+current time: 61
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 62
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 63
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 64
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 65
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 66
+Airdatase running!
+Manual Control running!
+FlightController running!
+current time: 67
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 68
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 69
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 70
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 71
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 72
+Manual Control running!
+waiting for response from elevatoractuator
+Actuator running!
+FlightController running!
+handling request at index 0
+Airdatase running!
+current time: 73
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 74
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 75
+Manual Control running!
+waiting for response from elevatoractuator
+Airdatase running!
+Actuator running!
+current time: 76
+FlightController running!
+handling request at index 0
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 77
+Airdatase running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 78
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 79
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 80
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 81
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 82
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 83
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 84
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 85
+Manual Control running!
+waiting for response from elevatoractuator
+Actuator running!
+current time: 86
+FlightController running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 87
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 88
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+current time: 89
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 90
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+current time: 91
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 92
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 93
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 94
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 95
+Airdatase running!
+Manual Control running!
+Actuator running!
+current time: 96
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 97
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 98
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 99
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 100
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 101
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 102
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 103
+Airdatase running!
+Manual Control running!
+current time: 104
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 105
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 106
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 107
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 108
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 109
+Airdatase running!
+Manual Control running!
+Actuator running!
+current time: 110
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 111
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 112
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 113
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 114
+Airdatase running!
+Manual Control running!
+Actuator running!
+current time: 115
+Airdatase running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 116
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 117
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 118
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+current time: 119
+Airdatase running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+Airdatase running!
+current time: 120
+degree raised
+Manual Control running!
+Actuator running!
+Airdatase running!
+current time: 121
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 122
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 123
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 124
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 125
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 126
+Manual Control running!
+Actuator running!
+FlightController running!
+Airdatase running!
+waiting for response from elevatoractuator
+current time: 127
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 128
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 129
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 130
+Actuator running!
+handling request at index 0
+Airdatase running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 131
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 132
+Actuator running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 133
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 134
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 135
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+current time: 136
+Airdatase running!
+Manual Control running!
+current time: 137
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 138
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 139
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 140
+Manual Control running!
+current time: 141
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 142
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 143
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 144
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!

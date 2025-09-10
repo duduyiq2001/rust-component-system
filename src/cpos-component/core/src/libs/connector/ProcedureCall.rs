@@ -1,6 +1,6 @@
-use std::{default, usize};
+use std::usize;
 
-use crate::libs::{component::BasicComponent::BasicComponent, faucet::BasicFaucet::BasicFaucet};
+use crate::libs::component::BasicComponent::BasicComponent;
 
 /**
  * Procedure Call is implemented as an abstraction over a bidirectional dataport,
