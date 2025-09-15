@@ -1,10 +1,11 @@
 use super::BasicDeployer::BasicDeployer;
 use crate::libs::component::ActiveComponent::MultiActiveComponent;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use std::{hint, thread};
 
 pub struct PreciseMultithreadDeployer {
-    components: Vec<(Box<dyn MultiActiveComponent>, Duration)>,
+    components: Vec<(Arc<Mutex<Box<dyn MultiActiveComponent>>>, Duration)>,
     callback: Option<Box<dyn Fn()>>,
 }
 
@@ -17,7 +18,8 @@ impl PreciseMultithreadDeployer {
     }
 
     pub fn add_component_with_period(&mut self, component: Box<dyn MultiActiveComponent>, period: Duration) {
-        self.components.push((component, period));
+        let wrapped = Arc::new(Mutex::new(component));
+        self.components.push((wrapped, period));
     }
 
     pub fn add_callback(&mut self, func: Box<dyn Fn()>) {
@@ -48,7 +50,7 @@ impl BasicDeployer for PreciseMultithreadDeployer {
     fn deploy(&mut self) {
         let mut handles = vec![];
 
-        for (mut component, period) in self.components.drain(..) {
+        for (component_arc, period) in self.components.drain(..) {
             let handle = thread::spawn(move || {
                 let mut next_run = Instant::now();
                 
@@ -56,12 +58,11 @@ impl BasicDeployer for PreciseMultithreadDeployer {
                     // Wait until it's time for the next execution
                     Self::hybrid_precision_sleep(next_run);
                     
-                    // Spawn detached subthread for component execution
-                    let component_ptr = &component as *const _ as *mut dyn MultiActiveComponent;
+                    // Clone the Arc for the subthread
+                    let component_clone = Arc::clone(&component_arc);
                     let subthread_handle = thread::spawn(move || {
-                        unsafe {
-                            (*component_ptr).run();
-                        }
+                        let mut comp = component_clone.lock().unwrap();
+                        let _ = comp.run(); // Safe mutable access
                     });
                     
                     // Detach the subthread so it cleans up automatically
