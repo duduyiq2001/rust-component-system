@@ -5,8 +5,6 @@ edition = "2021"
 
 [dependencies]
 # (Any dependencies your core library needs)
-async-trait = "0.1"
-tokio = { version = "1.0", features = ["full"] }
 crossbeam-queue = "0.3"
 libc = "0.2"
 

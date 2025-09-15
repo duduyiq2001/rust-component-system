@@ -1,13 +1,13 @@
 use super::BasicDeployer::BasicDeployer;
-use crate::libs::component::ActiveComponent::{MultiActiveComponent, MultiAsyncActiveComponent};
+use crate::libs::component::ActiveComponent::{ActiveComponent, AsyncActiveComponent};
 use std::sync::Arc;
 use std::{thread, time};
 const TWO_SECOND: time::Duration = time::Duration::from_millis(2000);
 pub struct MultiThreadDeployer {
     // Synchronous components
-    components_sync: Vec<Box<dyn MultiActiveComponent>>,
-    // Asynchronous components (using aRc because we're on a single thread)
-    components_async: Vec<Arc<dyn MultiAsyncActiveComponent>>,
+    components_sync: Vec<Box<dyn ActiveComponent>>,
+    // Asynchronous components (using Arc because we're on multiple threads)
+    components_async: Vec<Arc<dyn AsyncActiveComponent>>,
     // call back function to be called every iteration
     callback: Option<Box<dyn Fn()>>,
 }
@@ -21,12 +21,12 @@ impl MultiThreadDeployer {
     }
 
     // Add a synchronous component.
-    pub fn add_sync_component(&mut self, cp: Box<dyn MultiActiveComponent>) {
+    pub fn add_sync_component(&mut self, cp: Box<dyn ActiveComponent>) {
         self.components_sync.push(cp);
     }
 
     // Add an asynchronous component.
-    pub fn add_async_component(&mut self, cp: Arc<dyn MultiAsyncActiveComponent>) {
+    pub fn add_async_component(&mut self, cp: Arc<dyn AsyncActiveComponent>) {
         self.components_async.push(cp);
     }
     // add call back
@@ -59,12 +59,7 @@ impl BasicDeployer for MultiThreadDeployer {
             });
             handles.push(handle_run);
 
-            // Spawn async_task thread
-            let comp_task = Arc::clone(component);
-            let handle_task = thread::spawn(move || loop {
-                let _ = comp_task.async_task();
-            });
-            handles.push(handle_task);
+            // No separate async_task thread needed - async_run handles everything
         }
         // looping call the call back
         if let Some(func) = &self.callback {

@@ -1,11 +1,11 @@
 use super::BasicDeployer::BasicDeployer;
-use crate::libs::component::ActiveComponent::MultiActiveComponent;
+use crate::libs::component::ActiveComponent::PeriodBasedActiveComponent;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use std::{hint, thread};
 
 pub struct PreciseMultithreadDeployer {
-    components: Vec<(Arc<Mutex<Box<dyn MultiActiveComponent>>>, Duration)>,
+    components: Vec<Arc<Mutex<Box<dyn PeriodBasedActiveComponent>>>>,
     callback: Option<Box<dyn Fn()>>,
 }
 
@@ -17,9 +17,9 @@ impl PreciseMultithreadDeployer {
         }
     }
 
-    pub fn add_component_with_period(&mut self, component: Box<dyn MultiActiveComponent>, period: Duration) {
+    pub fn add_component(&mut self, component: Box<dyn PeriodBasedActiveComponent>) {
         let wrapped = Arc::new(Mutex::new(component));
-        self.components.push((wrapped, period));
+        self.components.push(wrapped);
     }
 
     pub fn add_callback(&mut self, func: Box<dyn Fn()>) {
@@ -50,24 +50,30 @@ impl BasicDeployer for PreciseMultithreadDeployer {
     fn deploy(&mut self) {
         let mut handles = vec![];
 
-        for (component_arc, period) in self.components.drain(..) {
+        for component_arc in self.components.drain(..) {
             let handle = thread::spawn(move || {
+                // Get period from component
+                let period = {
+                    let comp = component_arc.lock().unwrap();
+                    comp.period()
+                };
+
                 let mut next_run = Instant::now();
-                
+
                 loop {
                     // Wait until it's time for the next execution
                     Self::hybrid_precision_sleep(next_run);
-                    
+
                     // Clone the Arc for the subthread
                     let component_clone = Arc::clone(&component_arc);
                     let subthread_handle = thread::spawn(move || {
                         let mut comp = component_clone.lock().unwrap();
                         let _ = comp.run(); // Safe mutable access
                     });
-                    
+
                     // Detach the subthread so it cleans up automatically
                     drop(subthread_handle);
-                    
+
                     // Schedule next run (drift-free)
                     next_run += period;
                 }

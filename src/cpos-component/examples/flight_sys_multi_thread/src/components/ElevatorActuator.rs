@@ -1,5 +1,5 @@
 use component_core::libs::component::{
-    ActiveComponent::MultiActiveComponent, BasicComponent::BasicComponent,
+    ActiveComponent::ActiveComponent, BasicComponent::BasicComponent,
 };
 use component_core::libs::connector::DataPort::{DataPortReader, DataPortWriter};
 use component_core::libs::connector::ProcedureCall::{CallArgs, ClientHandlerTrait, ReturnArgs};
@@ -122,7 +122,7 @@ impl
 }
 
 impl BasicComponent for ElevatorActuator {}
-impl MultiActiveComponent for ElevatorActuator {
+impl ActiveComponent for ElevatorActuator {
     // curstom implementation
     fn run(&mut self) -> Result<(), u8> {
         eprintln!("Actuator running!");

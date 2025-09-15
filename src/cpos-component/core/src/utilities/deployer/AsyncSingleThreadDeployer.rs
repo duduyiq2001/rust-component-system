@@ -2,7 +2,6 @@ use super::BasicDeployer::BasicDeployer;
 use crate::libs::component::ActiveComponent::{ActiveComponent, AsyncActiveComponent};
 use std::sync::Arc;
 use std::{thread, time};
-use tokio::spawn;
 
 const TWO_SECOND: time::Duration = time::Duration::from_millis(2000);
 
@@ -45,12 +44,13 @@ impl BasicDeployer for AsyncSingleThreadDeployer {
         let length: usize = self.components_sync.len() + self.components_async.len();
         for comp in &self.components_async {
             let comp_clone = Arc::clone(comp);
-            // async tasks are only launched at the beginning
-            spawn(async move {
+            // async tasks are only launched at the beginning using threads
+            thread::spawn(move || {
                 loop {
-                    // Call the async process_input method.
-                    let _ = comp_clone.async_task().await;
-                    // Optionally yield or break out of the loop.
+                    // Call the async_run method.
+                    let _ = comp_clone.async_run();
+                    // Sleep for two seconds
+                    thread::sleep(TWO_SECOND);
                 }
             });
         }

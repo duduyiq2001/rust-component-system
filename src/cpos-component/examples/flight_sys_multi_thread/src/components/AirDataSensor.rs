@@ -1,6 +1,6 @@
 use crate::helpers::utilities::current_time;
 use component_core::libs::component::{
-    ActiveComponent::MultiActiveComponent, BasicComponent::BasicComponent,
+    ActiveComponent::ActiveComponent, BasicComponent::BasicComponent,
 };
 use component_core::libs::connector::DataPort::{DataPort, DataPortWriter};
 use component_core::libs::context::Context::Context;
@@ -36,7 +36,7 @@ impl<'a> Context for AirDataSensorContext<'a> {}
 
 impl BasicComponent for AirDataSensor {}
 const TIME_BLOCK: u64 = 30;
-impl MultiActiveComponent for AirDataSensor {
+impl ActiveComponent for AirDataSensor {
     // curstom implementation
     fn run(&mut self) -> Result<(), u8> {
         /**

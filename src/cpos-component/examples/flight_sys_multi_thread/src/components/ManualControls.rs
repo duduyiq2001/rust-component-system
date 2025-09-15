@@ -6,7 +6,7 @@ use crate::components::FlightController::{
     FlightControllerInterfaceResultArgs,
 };
 use component_core::libs::component::{
-    ActiveComponent::MultiAsyncActiveComponent, BasicComponent::BasicComponent,
+    ActiveComponent::AsyncActiveComponent, BasicComponent::BasicComponent,
 };
 use component_core::libs::connector::DataPort::{DataPort, DataPortReader};
 use component_core::libs::connector::ProcedureCall::{
@@ -381,7 +381,7 @@ fn async_take_input() -> String {
     input.trim().to_string()
 }
 
-impl MultiAsyncActiveComponent for ManualControls {
+impl AsyncActiveComponent for ManualControls {
     fn async_run(&self) -> Result<(), u8> {
         eprintln!("Manual Control running!");
 
