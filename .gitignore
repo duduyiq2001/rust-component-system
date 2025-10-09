@@ -2,3 +2,5 @@
 **/.vscode/*
 **/error.txt/*
 
+# Claude Code local settings
+.claude/
