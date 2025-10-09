@@ -2,5 +2,7 @@
 **/.vscode/*
 **/error.txt/*
 
+*.swp
+*.swn
 # Claude Code local settings
 .claude/
