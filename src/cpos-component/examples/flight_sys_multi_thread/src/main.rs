@@ -33,7 +33,7 @@ fn main() {
     let sensor_inst_alt_buf: DataPort<f32> = DataPort::<f32>::new(0.0);
     let sensor_inst_air_buf: DataPort<f32> = DataPort::<f32>::new(0.0);
     // ManualControls <-- FlightController
-    let fc_inst_message_buf: DataPort<[char; 30]> = DataPort::<[char; 30]>::new(['\0'; 30]);
+    let fc_inst_message_buf: DataPort<[char; 50]> = DataPort::<[char; 50]>::new(['\0'; 50]);
 
     // all rpcs
 

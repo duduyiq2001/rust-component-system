@@ -3,5 +3,8 @@ members = [
     "core",
     "examples/flight_sys_single_thread",
     "examples/flight_sys_single_thread_skeleton",
-    "examples/flight_sys_multi_thread"
+    "examples/flight_sys_multi_thread",
+    "examples/flight_sys_ascii_art",
+    "examples/rms_periods",
+    "examples/strict_rms_periods",
 ]

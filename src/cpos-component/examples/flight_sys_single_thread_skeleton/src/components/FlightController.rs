@@ -90,7 +90,11 @@ pub trait ElevatorActuatorInterfaceStub: BasicStub {
 // Trait implementations
 impl<'a> Context for FlightControllerContext<'a> {}
 
-impl BasicComponent for FlightController {}
+impl BasicComponent for FlightController {
+    fn get_component_name(&self) -> String {
+        "FlightController".to_string()
+    }
+}
 
 impl ActiveComponent for FlightController {
     fn run(&mut self) -> Result<(), u8> {
@@ -120,7 +124,7 @@ impl
         FlightController,
     > for ClientHandler<FlightControllerInterfaceCallArgs, FlightControllerInterfaceResultArgs>
 {
-    fn handle(&mut self, reader: usize, writer: usize, parent: &mut FlightController) {
+    fn handle(&self, reader: usize, writer: usize, parent: &mut FlightController) {
         // match on reader
 
         let readerport = &self.readchannels[reader];

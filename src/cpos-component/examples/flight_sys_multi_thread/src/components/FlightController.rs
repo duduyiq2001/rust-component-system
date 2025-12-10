@@ -32,7 +32,7 @@ pub struct FlightControllerContext<'a> {
     pub if_display: bool,
     pub fc_if:
         ClientHandler<FlightControllerInterfaceCallArgs, FlightControllerInterfaceResultArgs>,
-    pub message_buf: &'a DataPort<[char; 30]>,
+    pub message_buf: &'a DataPort<[char; 50]>,
     pub alt_buf: &'a DataPort<f32>,
     pub air_buf: &'a DataPort<f32>,
     pub actuator:
@@ -72,7 +72,7 @@ pub enum FlightControllerInterfaceResultArgs {
 
 impl ReturnArgs for FlightControllerInterfaceResultArgs {}
 pub struct FlightDisplayInterface {
-    message_buf: DataPortWriter<[char; 30]>,
+    message_buf: DataPortWriter<[char; 50]>,
 }
 
 // stubs
@@ -90,7 +90,11 @@ pub trait ElevatorActuatorInterfaceStub: BasicStub {
 // Trait implementations
 impl<'a> Context for FlightControllerContext<'a> {}
 
-impl BasicComponent for FlightController {}
+impl BasicComponent for FlightController {
+    fn get_component_name(&self) -> String {
+        "FlightController".to_string()
+    }
+}
 
 // Faucet implementations
 impl BasicFaucet for FlightController {}
@@ -352,7 +356,16 @@ impl FlightController {
         // get current time
         let current_time = current_time();
 
+        eprintln!(
+            "[FlightController] time={}, rate={}, if_display={}, will_send={}",
+            current_time,
+            self.rate,
+            self.if_display,
+            self.if_display && current_time % (self.rate as u64) == 0
+        );
+
         if self.if_display && current_time % (self.rate as u64) == 0 {
+            eprintln!("[FlightController] Sending display update!");
             self.send(current_speed, current_altitude, current_angle);
         }
         // get adjusted rate
@@ -376,9 +389,11 @@ impl FlightController {
         };
         let angle_str = format!("{:>5.1}", current_angle);
 
-        // Now we build a message with labels. The fixed parts ("V:", " A:", " R:") add up to 2 + 3 + 3 = 8 characters.
-        // Total length = 8 + 7 + 7 + 5 = 27 characters, which is under 30.
-        let message = format!("V:{} A:{} R:{}", speed_str, alt_str, angle_str);
+        // Labels: Velocity (airspeed), Altitude, Angle (elevator angle)
+        let message = format!(
+            "Velocity:{} Altitude:{} Angle:{}",
+            speed_str, alt_str, angle_str
+        );
 
         // Send the message to messagebuf
         self.fd_if

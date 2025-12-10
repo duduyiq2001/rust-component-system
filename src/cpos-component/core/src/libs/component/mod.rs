@@ -1,4 +1,5 @@
-pub mod BasicComponent;
 pub mod ActiveComponent;
-pub mod PassiveComponent;
+pub mod BasicComponent;
 pub mod BasicPeriodManager;
+pub mod PassiveComponent;
+pub mod PeriodManagementStrategy;

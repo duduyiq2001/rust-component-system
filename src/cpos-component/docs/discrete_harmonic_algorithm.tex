@@ -1,0 +1,616 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Discrete Harmonic Period Selection Algorithm\\[0.5em]
+\large For Real-Time Component Systems with Period Constraints}
+\author{CPOS Framework}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This document presents a novel algorithm for selecting harmonic periods in real-time component systems where each component has a discrete set of allowed period values. The algorithm finds an optimal period assignment that satisfies harmonic constraints while maximizing CPU utilization (without exceeding 100\%). This enables systems to make full use of available CPU resources under Rate Monotonic Scheduling (RMS).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==============================================================================
+\section{Introduction}
+%==============================================================================
+
+In real-time systems, components execute periodically with specific timing constraints. Rate Monotonic Scheduling (RMS) is a widely-used fixed-priority scheduling algorithm where priorities are assigned based on periods---shorter periods receive higher priorities.
+
+\subsection{The Harmonic Period Advantage}
+
+Under RMS, the schedulability bound for $n$ tasks with arbitrary periods is:
+\[
+U \leq n(2^{1/n} - 1)
+\]
+
+This bound converges to approximately $\ln(2) \approx 0.693$ as $n \to \infty$. However, when periods are \textit{harmonic} (integer multiples of each other), the bound improves to:
+\[
+U \leq 1.0
+\]
+
+This means harmonic periods allow \textbf{100\% CPU utilization} while maintaining schedulability.
+
+\subsection{The Discrete Period Challenge}
+
+In practice, components often have hardware or system constraints that restrict them to specific period values. For example:
+\begin{itemize}
+    \item A sensor may only support sampling rates of 10ms, 20ms, or 50ms
+    \item A communication protocol may require periods aligned to specific intervals
+    \item Hardware timers may have discrete resolution limits
+\end{itemize}
+
+The challenge is: \textit{Given discrete period options for each component, can we find a harmonic period assignment?}
+
+%==============================================================================
+\section{Problem Definition}
+%==============================================================================
+
+\subsection{Formal Definition}
+
+\textbf{Given:}
+\begin{itemize}
+    \item A set of $n$ components $\mathcal{C} = \{C_1, C_2, \ldots, C_n\}$
+    \item For each component $C_i$, a sorted set of allowed periods:
+    \[
+    T_i = \{T_i^1, T_i^2, \ldots, T_i^{k_i}\} \quad \text{where } T_i^1 < T_i^2 < \cdots < T_i^{k_i}
+    \]
+    \item For each component $C_i$, a worst-case execution time $e_i$
+    \item A requesting component $C_r$ with a requested period $T_r^{req} \in T_r$
+\end{itemize}
+
+\textbf{Find:}
+A period assignment function $\pi: \mathcal{C} \rightarrow \mathbb{R}^+$ such that:
+\begin{enumerate}
+    \item \textbf{Validity:} $\pi(C_i) \in T_i$ for all $i \in \{1, \ldots, n\}$
+    \item \textbf{Request Satisfaction:} $\pi(C_r) = T_r^{req}$
+    \item \textbf{Harmonic Property:} For any two components $C_i, C_j$:
+    \[
+    \frac{\max(\pi(C_i), \pi(C_j))}{\min(\pi(C_i), \pi(C_j))} \in \mathbb{Z}^+
+    \]
+    \item \textbf{Optimality:} The total utilization is maximized while remaining schedulable:
+    \[
+    \pi^* = \arg\max_{\pi : U(\pi) \leq 1} U(\pi) = \arg\max_{\pi : U(\pi) \leq 1} \sum_{i=1}^{n} \frac{e_i}{\pi(C_i)}
+    \]
+\end{enumerate}
+
+\subsection{Key Definitions}
+
+\begin{definition}[Harmonic Periods]
+Two periods $T_a$ and $T_b$ (where $T_a \leq T_b$) are \textbf{harmonic} if and only if:
+\[
+\exists \, k \in \mathbb{Z}^+ : T_b = k \cdot T_a
+\]
+\end{definition}
+
+\begin{definition}[Harmonic Set]
+A set of periods $\{T_1, T_2, \ldots, T_n\}$ is \textbf{harmonic} if all pairs are harmonic. Equivalently, when sorted in ascending order, each period divides all larger periods.
+\end{definition}
+
+\begin{definition}[Multiplier]
+For two harmonic periods $T_a \leq T_b$, the \textbf{multiplier} is:
+\[
+m = \frac{T_b}{T_a} \in \mathbb{Z}^+
+\]
+\end{definition}
+
+%==============================================================================
+\section{Algorithm Overview}
+%==============================================================================
+
+The algorithm consists of four main phases:
+
+\begin{enumerate}
+    \item \textbf{Preprocessing:} Validate input and constrain the requesting component
+    \item \textbf{Zone Construction:} Build harmonic zones between adjacent components
+    \item \textbf{Backward Traversal:} Find all valid period combinations
+    \item \textbf{Selection:} Choose the configuration with highest utilization $\leq 1.0$
+\end{enumerate}
+
+\subsection{Key Insight}
+
+If components are sorted by their minimum allowed period, then for adjacent components $C_i$ and $C_{i+1}$, the possible multipliers $m$ such that $m \cdot T_i^j = T_{i+1}^k$ (for some $j, k$) form a bounded range:
+\[
+m \in \left[ \left\lfloor \frac{T_{i+1}^{min}}{T_i^{max}} \right\rfloor, \left\lfloor \frac{T_{i+1}^{max}}{T_i^{min}} \right\rfloor \right]
+\]
+
+This allows efficient enumeration of harmonic relationships.
+
+%==============================================================================
+\section{Detailed Algorithm}
+%==============================================================================
+
+\subsection{Phase 1: Preprocessing}
+
+\begin{algorithm}[H]
+\caption{Preprocessing Phase}
+\begin{algorithmic}[1]
+\Require Components $\mathcal{C}$, period options $\{T_i\}$, requester $C_r$, requested $T_r^{req}$
+\Ensure Preprocessed and sorted component list
+
+\If{$T_r^{req} \notin T_r$}
+    \State \Return $\emptyset$ \Comment{Invalid request}
+\EndIf
+
+\State $T_r \gets \{T_r^{req}\}$ \Comment{Constrain requesting component}
+
+\State Sort components by $T_i^{min}$ in ascending order
+\State Let $\sigma$ be the sorting permutation
+\State \Return sorted components $C_{\sigma(1)}, \ldots, C_{\sigma(n)}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Phase 2: Harmonic Zone Construction}
+
+\begin{definition}[Multiplier Range]
+For adjacent sorted components $C_{\sigma(i)}$ and $C_{\sigma(i+1)}$:
+\begin{align}
+m_{min}^{(i)} &= \max\left(1, \left\lfloor \frac{T_{\sigma(i+1)}^{min}}{T_{\sigma(i)}^{max}} \right\rfloor \right) \\[0.5em]
+m_{max}^{(i)} &= \max\left(1, \left\lfloor \frac{T_{\sigma(i+1)}^{max}}{T_{\sigma(i)}^{min}} \right\rfloor \right)
+\end{align}
+\end{definition}
+
+\begin{definition}[Harmonic Zone]
+For multiplier $m$, the harmonic zone between levels $i$ and $i+1$ is:
+\[
+H_i(m) = \left\{ t \in T_{\sigma(i+1)} : \exists \, t' \in T_{\sigma(i)} \text{ such that } t = m \cdot t' \right\}
+\]
+Equivalently:
+\[
+H_i(m) = \left( m \cdot T_{\sigma(i)} \right) \cap T_{\sigma(i+1)}
+\]
+\end{definition}
+
+\begin{algorithm}[H]
+\caption{Harmonic Zone Construction}
+\begin{algorithmic}[1]
+\Require Sorted components with period options
+\Ensure SourceMap: level $\rightarrow$ list of $(m, H)$ pairs
+
+\State $\text{SourceMap} \gets \{\}$
+
+\For{$i = 1$ to $n-1$}
+    \State $m_{min} \gets \max\left(1, \left\lfloor T_{\sigma(i+1)}^{min} / T_{\sigma(i)}^{max} \right\rfloor \right)$
+    \State $m_{max} \gets \max\left(1, \left\lfloor T_{\sigma(i+1)}^{max} / T_{\sigma(i)}^{min} \right\rfloor \right)$
+    \State $\text{SourceMap}[i] \gets []$
+
+    \For{$m = m_{min}$ to $m_{max}$}
+        \State $\text{Scaled} \gets \{m \cdot t : t \in T_{\sigma(i)}\}$
+        \State $H \gets \text{MergeJoin}(\text{Scaled}, T_{\sigma(i+1)})$
+        \If{$H \neq \emptyset$}
+            \State Append $(m, H)$ to $\text{SourceMap}[i]$
+        \EndIf
+    \EndFor
+\EndFor
+
+\State \Return SourceMap
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Merge Join Operation}
+
+The merge join efficiently computes the intersection of two sorted sets:
+
+\begin{algorithm}[H]
+\caption{MergeJoin}
+\begin{algorithmic}[1]
+\Require Sorted sets $A = \{a_1, \ldots, a_m\}$ and $B = \{b_1, \ldots, b_n\}$
+\Ensure $A \cap B$
+
+\State $\text{Result} \gets []$
+\State $i \gets 1$, $j \gets 1$
+
+\While{$i \leq m$ \textbf{and} $j \leq n$}
+    \If{$a_i = b_j$}
+        \State Append $a_i$ to Result
+        \State $i \gets i + 1$, $j \gets j + 1$
+    \ElsIf{$a_i < b_j$}
+        \State $i \gets i + 1$
+    \Else
+        \State $j \gets j + 1$
+    \EndIf
+\EndWhile
+
+\State \Return Result
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Complexity:} $O(|A| + |B|)$
+
+\subsection{Phase 3: Backward Traversal}
+
+Starting from the last level (highest periods), we traverse backward to construct all valid period combinations.
+
+\begin{algorithm}[H]
+\caption{TraverseZones (Recursive)}
+\begin{algorithmic}[1]
+\Require Level $\ell$, multiplier $m$, zone $H$, SourceMap
+\Ensure List of valid period vectors
+
+\If{$\ell < 0$}
+    \State \Return $\{\{t\} : t \in H\}$ \Comment{Base case}
+\EndIf
+
+\State $\text{Reduced} \gets \{t / m : t \in H\}$
+\State $\text{Results} \gets []$
+
+\For{each $(m', H') \in \text{SourceMap}[\ell]$}
+    \State $\text{Joined} \gets \text{MergeJoin}(\text{Reduced}, H')$
+    \If{$\text{Joined} \neq \emptyset$}
+        \State $\text{SubPaths} \gets \text{TraverseZones}(\ell - 1, m', \text{Joined}, \text{SourceMap})$
+        \For{each path $P \in \text{SubPaths}$}
+            \State $t_{prev} \gets$ last element of $P$
+            \State $t_{curr} \gets t_{prev} \times m$
+            \State Append $t_{curr}$ to $P$
+            \State Append $P$ to Results
+        \EndFor
+    \EndIf
+\EndFor
+
+\State \Return Results
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Phase 4: Optimal Selection}
+
+\begin{algorithm}[H]
+\caption{Select Optimal Configuration}
+\begin{algorithmic}[1]
+\Require Set of valid configurations $\text{Configs}$, execution times $\{e_i\}$
+\Ensure Optimal period assignment $\pi^*$
+
+\If{$\text{Configs} = \emptyset$}
+    \State \Return $\emptyset$ \Comment{No solution exists}
+\EndIf
+
+\State $U^* \gets 0$
+\State $\pi^* \gets \text{null}$
+
+\For{each configuration $\pi \in \text{Configs}$}
+    \State $U \gets \sum_{i=1}^{n} \frac{e_i}{\pi(C_i)}$
+    \If{$U \leq 1.0$ \textbf{and} $U > U^*$}
+        \State $U^* \gets U$
+        \State $\pi^* \gets \pi$
+    \EndIf
+\EndFor
+
+\State \Return $\pi^*$
+\end{algorithmic}
+\end{algorithm}
+
+%==============================================================================
+\section{Complete Algorithm}
+%==============================================================================
+
+\begin{algorithm}[H]
+\caption{Discrete Harmonic Period Selection (Complete)}
+\begin{algorithmic}[1]
+\Require Components $\mathcal{C}$, period options $\{T_i\}$, exec times $\{e_i\}$, requester $C_r$, requested $T_r^{req}$
+\Ensure Optimal harmonic period assignment $\pi^*$ or $\emptyset$
+
+\Statex \textbf{Phase 1: Preprocessing}
+\If{$T_r^{req} \notin T_r$}
+    \State \Return $\emptyset$
+\EndIf
+\State $T_r \gets \{T_r^{req}\}$
+\State Sort components by $T_i^{min}$; let $\sigma$ be the permutation
+
+\Statex
+\Statex \textbf{Phase 2: Zone Construction}
+\State $\text{SourceMap} \gets \{\}$
+\For{$i = 1$ to $n-1$}
+    \State Compute $m_{min}^{(i)}$, $m_{max}^{(i)}$
+    \State $\text{SourceMap}[i] \gets []$
+    \For{$m = m_{min}^{(i)}$ to $m_{max}^{(i)}$}
+        \State $H \gets (m \cdot T_{\sigma(i)}) \cap T_{\sigma(i+1)}$
+        \If{$H \neq \emptyset$}
+            \State Append $(m, H)$ to $\text{SourceMap}[i]$
+        \EndIf
+    \EndFor
+\EndFor
+
+\Statex
+\Statex \textbf{Phase 3: Backward Traversal}
+\State $\text{Configs} \gets []$
+\If{$n = 1$}
+    \State $\text{Configs} \gets \{T_{\sigma(1)}\}$
+\Else
+    \For{each $(m, H) \in \text{SourceMap}[n-2]$}
+        \State $\text{Paths} \gets \text{TraverseZones}(n-2, m, H, \text{SourceMap})$
+        \State $\text{Configs} \gets \text{Configs} \cup \text{Paths}$
+    \EndFor
+\EndIf
+
+\Statex
+\Statex \textbf{Phase 4: Selection}
+\If{$\text{Configs} = \emptyset$}
+    \State \Return $\emptyset$
+\EndIf
+\State $\pi^* \gets \arg\max_{\pi \in \text{Configs} : U(\pi) \leq 1} \sum_{i=1}^{n} \frac{e_i}{\pi(C_i)}$
+\State Remap $\pi^*$ to original component order
+\State \Return $\pi^*$
+\end{algorithmic}
+\end{algorithm}
+
+%==============================================================================
+\section{Complexity Analysis}
+%==============================================================================
+
+Let:
+\begin{itemize}
+    \item $n$ = number of components
+    \item $k$ = maximum number of period options per component
+    \item $M$ = maximum multiplier range ($m_{max} - m_{min} + 1$)
+\end{itemize}
+
+\subsection{Time Complexity}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Phase} & \textbf{Operation} & \textbf{Complexity} \\
+\midrule
+Preprocessing & Sorting & $O(n \log n)$ \\
+Zone Construction & For each level & $O(n \cdot M \cdot k)$ \\
+Merge Join & Per operation & $O(k)$ \\
+Backward Traversal & Worst case & $O(M^n \cdot k)$ \\
+Selection & Per configuration & $O(n)$ \\
+\midrule
+\textbf{Total (worst case)} & & $O(M^n \cdot n \cdot k)$ \\
+\bottomrule
+\end{tabular}
+\caption{Time complexity breakdown}
+\end{table}
+
+\textbf{Note:} The exponential factor $M^n$ is a theoretical worst case. In practice, harmonic constraints significantly prune the search space, and the algorithm terminates quickly.
+
+\subsection{Space Complexity}
+
+\begin{itemize}
+    \item SourceMap storage: $O(n \cdot M \cdot k)$
+    \item Configuration storage: $O(|\text{Configs}| \cdot n)$
+    \item Recursion stack: $O(n)$
+\end{itemize}
+
+\textbf{Total:} $O(n \cdot M \cdot k + |\text{Configs}| \cdot n)$
+
+%==============================================================================
+\section{Correctness}
+%==============================================================================
+
+\begin{theorem}[Soundness]
+Every configuration returned by the algorithm is a valid harmonic period assignment.
+\end{theorem}
+
+\begin{proof}
+By construction, the algorithm only considers periods from the allowed sets $T_i$. The harmonic zones $H_i(m)$ contain only periods that are exact multiples of periods in the previous level. The backward traversal ensures that each step maintains the harmonic relationship. Therefore, any configuration in the output satisfies all constraints.
+\end{proof}
+
+\begin{theorem}[Completeness]
+If a valid harmonic period assignment exists, the algorithm will find it.
+\end{theorem}
+
+\begin{proof}
+The algorithm exhaustively searches all multiplier values in the valid range. The merge join operation finds all common periods. The backward traversal explores all paths through the harmonic zones. Therefore, no valid configuration is missed.
+\end{proof}
+
+\begin{theorem}[Optimality]
+The returned configuration maximizes CPU utilization among all schedulable assignments.
+\end{theorem}
+
+\begin{proof}
+Phase 4 explicitly computes the utilization for every valid configuration and selects the maximum that does not exceed 1.0 (the schedulability bound for harmonic periods).
+\end{proof}
+
+%==============================================================================
+\section{Example}
+%==============================================================================
+
+\subsection{Input}
+
+Consider three components with the following period options and execution times:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Component} & \textbf{Period Options (ms)} & \textbf{Exec Time (ms)} \\
+\midrule
+$C_1$ & $\{5, 10, 20\}$ & 1 \\
+$C_2$ & $\{10, 20, 40\}$ & 2 \\
+$C_3$ & $\{20, 40, 80\}$ & 3 \\
+\bottomrule
+\end{tabular}
+\caption{Input configuration}
+\end{table}
+
+\textbf{Request:} Component $C_2$ requests period 20ms.
+
+\subsection{Phase 1: Preprocessing}
+
+\begin{enumerate}
+    \item Validate: $20 \in \{10, 20, 40\}$ \checkmark
+    \item Constrain: $T_2 \gets \{20\}$
+    \item Sort by minimum period:
+    \begin{itemize}
+        \item $C_1$: min = 5ms (index 0)
+        \item $C_2$: min = 20ms (index 1)
+        \item $C_3$: min = 20ms (index 2)
+    \end{itemize}
+    \item Sorted order: $C_1, C_2, C_3$ (or $C_1, C_3, C_2$ depending on tie-breaking)
+\end{enumerate}
+
+\subsection{Phase 2: Zone Construction}
+
+\textbf{Between $C_1$ and $C_2$:}
+\begin{align*}
+m_{min} &= \max\left(1, \left\lfloor \frac{20}{20} \right\rfloor\right) = 1 \\
+m_{max} &= \max\left(1, \left\lfloor \frac{20}{5} \right\rfloor\right) = 4
+\end{align*}
+
+\begin{itemize}
+    \item $m=1$: $\{5, 10, 20\} \cap \{20\} = \{20\}$
+    \item $m=2$: $\{10, 20, 40\} \cap \{20\} = \{20\}$
+    \item $m=4$: $\{20, 40, 80\} \cap \{20\} = \{20\}$
+\end{itemize}
+
+\textbf{Between $C_2$ and $C_3$:}
+\begin{align*}
+m_{min} &= \max\left(1, \left\lfloor \frac{20}{20} \right\rfloor\right) = 1 \\
+m_{max} &= \max\left(1, \left\lfloor \frac{80}{20} \right\rfloor\right) = 4
+\end{align*}
+
+\begin{itemize}
+    \item $m=1$: $\{20\} \cap \{20, 40, 80\} = \{20\}$
+    \item $m=2$: $\{40\} \cap \{20, 40, 80\} = \{40\}$
+    \item $m=4$: $\{80\} \cap \{20, 40, 80\} = \{80\}$
+\end{itemize}
+
+\subsection{Phase 3: Backward Traversal}
+
+Starting from level 1 (between $C_2$ and $C_3$):
+
+For $(m=1, H=\{20\})$:
+\begin{itemize}
+    \item Reduced: $\{20/1\} = \{20\}$
+    \item Check level 0: matches $(m=1, H=\{20\})$
+    \item Path: $[20, 20, 20]$ (for $C_1, C_2, C_3$)
+\end{itemize}
+
+For $(m=2, H=\{40\})$:
+\begin{itemize}
+    \item Reduced: $\{40/2\} = \{20\}$
+    \item Check level 0: matches $(m=1, H=\{20\})$
+    \item Path: $[20, 20, 40]$
+\end{itemize}
+
+(Additional paths generated similarly...)
+
+\subsection{Phase 4: Selection}
+
+Valid configurations and their utilizations:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccc}
+\toprule
+$\pi(C_1)$ & $\pi(C_2)$ & $\pi(C_3)$ & $U = \frac{1}{\pi_1} + \frac{2}{\pi_2} + \frac{3}{\pi_3}$ \\
+\midrule
+20 & 20 & 20 & $\frac{1}{20} + \frac{2}{20} + \frac{3}{20} = 0.30$ \\
+20 & 20 & 40 & $\frac{1}{20} + \frac{2}{20} + \frac{3}{40} = 0.225$ \\
+20 & 20 & 80 & $\frac{1}{20} + \frac{2}{20} + \frac{3}{80} = 0.1875$ \\
+\bottomrule
+\end{tabular}
+\caption{Configuration comparison}
+\end{table}
+
+\textbf{Selected:} $\pi^* = (20, 20, 20)$ with $U^* = 0.30 = 30\%$ (highest utilization $\leq 1.0$)
+
+\subsection{Output}
+
+\[
+\boxed{\pi(C_1) = 20\text{ms}, \quad \pi(C_2) = 20\text{ms}, \quad \pi(C_3) = 20\text{ms}}
+\]
+
+All periods are harmonic (all equal), and the system uses maximum CPU resources while remaining schedulable.
+
+%==============================================================================
+\section{RMS Schedulability}
+%==============================================================================
+
+\subsection{Schedulability Bounds}
+
+For a task set with periods $\{T_1, \ldots, T_n\}$ and execution times $\{e_1, \ldots, e_n\}$:
+
+\textbf{Non-Harmonic Periods (Liu \& Layland Bound):}
+\[
+U = \sum_{i=1}^{n} \frac{e_i}{T_i} \leq n(2^{1/n} - 1)
+\]
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cc}
+\toprule
+$n$ & Bound \\
+\midrule
+1 & 1.000 \\
+2 & 0.828 \\
+3 & 0.780 \\
+4 & 0.757 \\
+5 & 0.743 \\
+$\infty$ & 0.693 \\
+\bottomrule
+\end{tabular}
+\caption{Liu \& Layland bounds}
+\end{table}
+
+\textbf{Harmonic Periods:}
+\[
+U = \sum_{i=1}^{n} \frac{e_i}{T_i} \leq 1.0
+\]
+
+\subsection{Advantage of This Algorithm}
+
+By guaranteeing harmonic periods, this algorithm enables systems to achieve up to \textbf{100\% CPU utilization} while maintaining RMS schedulability---a significant improvement over the $\sim$69.3\% bound for arbitrary periods.
+
+%==============================================================================
+\section{Implementation Notes}
+%==============================================================================
+
+\subsection{Rust Implementation}
+
+The algorithm is implemented in Rust with the following key structures:
+
+\begin{itemize}
+    \item \texttt{StrictHarmonicStrategy}: Main algorithm implementation
+    \item \texttt{HashMap<String, Arc<Vec<Duration>>>}: Period options storage
+    \item \texttt{HashMap<usize, Vec<(u64, Vec<u64>)>>}: Source map for zones
+    \item \texttt{merge\_join()}: Efficient set intersection
+    \item \texttt{traverse\_zones()}: Recursive backward traversal
+\end{itemize}
+
+\subsection{Thread Safety}
+
+The implementation uses:
+\begin{itemize}
+    \item \texttt{Arc<Vec<Duration>>} for shared period options
+    \item All operations are pure functions (no mutation of shared state)
+    \item Results are returned as owned values
+\end{itemize}
+
+\subsection{Precision}
+
+Periods are stored as \texttt{Duration} (nanosecond precision) and converted to \texttt{u64} nanoseconds for arithmetic to avoid floating-point errors.
+
+%==============================================================================
+\section{Conclusion}
+%==============================================================================
+
+This algorithm provides an efficient solution to the discrete harmonic period selection problem. Key contributions:
+
+\begin{enumerate}
+    \item \textbf{Correctness:} Guarantees all returned periods are harmonic
+    \item \textbf{Completeness:} Finds a solution if one exists
+    \item \textbf{Optimality:} Maximizes CPU utilization while ensuring schedulability ($U \leq 1.0$)
+    \item \textbf{Efficiency:} Prunes search space using multiplier ranges and merge joins
+    \item \textbf{Practicality:} Handles real-world discrete period constraints
+\end{enumerate}
+
+The algorithm enables real-time systems with hardware constraints to achieve optimal schedulability under Rate Monotonic Scheduling.
+
+\end{document}

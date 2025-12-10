@@ -1,0 +1,4 @@
+step 1:
+	 modify main.rs so that in the main thread , after all the components are initialized, it continously prompts the user to ask what compoennt's period to change and change to what , so that it will upadte their period accordingly. 
+of course it will be done through the method in which the period manager is notified. 
+In this case I will allow the main thread to have a handle to "request_period_change" method for each registered component to do that. This is just for easy demonstration purposes.

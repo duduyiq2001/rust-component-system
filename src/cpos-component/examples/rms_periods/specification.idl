@@ -1,0 +1,13 @@
+component AirDataSensor{
+
+}
+
+component ElevatorActuator{
+}
+
+component FlightController{
+
+}
+
+async component ManualControls{
+}

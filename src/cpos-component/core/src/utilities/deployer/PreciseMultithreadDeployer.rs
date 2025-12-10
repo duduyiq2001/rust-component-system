@@ -5,8 +5,8 @@ use std::time::{Duration, Instant};
 use std::{hint, thread};
 
 pub struct PreciseMultithreadDeployer {
-    components: Vec<Arc<Mutex<Box<dyn PeriodBasedActiveComponent>>>>,
-    callback: Option<Box<dyn Fn()>>,
+    components: Vec<Arc<Mutex<dyn PeriodBasedActiveComponent>>>,
+    callback: Option<Box<dyn Fn() + Send>>,
 }
 
 impl PreciseMultithreadDeployer {
@@ -17,12 +17,11 @@ impl PreciseMultithreadDeployer {
         }
     }
 
-    pub fn add_component(&mut self, component: Box<dyn PeriodBasedActiveComponent>) {
-        let wrapped = Arc::new(Mutex::new(component));
-        self.components.push(wrapped);
+    pub fn add_component(&mut self, component: Arc<Mutex<dyn PeriodBasedActiveComponent>>) {
+        self.components.push(component);
     }
 
-    pub fn add_callback(&mut self, func: Box<dyn Fn()>) {
+    pub fn add_callback(&mut self, func: Box<dyn Fn() + Send>) {
         self.callback = Some(func);
     }
 
@@ -31,14 +30,14 @@ impl PreciseMultithreadDeployer {
         if target_time <= now {
             return; // Already past target time
         }
-        
+
         let remaining = target_time.duration_since(now);
-        
+
         // Use std::thread::sleep for bulk of the delay (leaving ~1ms buffer)
         if remaining > Duration::from_millis(1) {
             thread::sleep(remaining - Duration::from_millis(1));
         }
-        
+
         // Spin loop for final precision
         while Instant::now() < target_time {
             hint::spin_loop();
@@ -81,17 +80,17 @@ impl BasicDeployer for PreciseMultithreadDeployer {
             handles.push(handle);
         }
 
-        // Execute callback if provided
-        if let Some(callback) = &self.callback {
-            loop {
+        // Execute callback in a separate thread if provided
+        if let Some(callback) = self.callback.take() {
+            thread::spawn(move || loop {
                 callback();
                 thread::sleep(Duration::from_millis(100)); // Callback every 100ms
-            }
-        } else {
-            // Wait for all component threads to complete
-            for handle in handles {
-                handle.join().unwrap();
-            }
+            });
+        }
+
+        // Wait for all component threads to complete
+        for handle in handles {
+            handle.join().unwrap();
         }
     }
 }

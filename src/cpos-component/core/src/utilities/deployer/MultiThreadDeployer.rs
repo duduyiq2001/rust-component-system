@@ -59,7 +59,12 @@ impl BasicDeployer for MultiThreadDeployer {
             });
             handles.push(handle_run);
 
-            // No separate async_task thread needed - async_run handles everything
+            // Spawn async_task thread (handles user input/prompts)
+            let comp_task = Arc::clone(component);
+            let handle_task = thread::spawn(move || loop {
+                let _ = comp_task.async_task();
+            });
+            handles.push(handle_task);
         }
         // looping call the call back
         if let Some(func) = &self.callback {

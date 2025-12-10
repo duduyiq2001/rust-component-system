@@ -6,77 +6,65 @@ warning: unused import: `crate::libs::context::Context::Context`
   |
   = note: `#[warn(unused_imports)]` on by default
 
-warning: unused imports: `Arc`, `RwLock`
- --> core/src/libs/component/ActiveComponent.rs:3:17
-  |
-3 | use std::sync::{Arc, RwLock};
-  |                 ^^^  ^^^^^^
-
-warning: struct `MultiSlotPort` is never constructed
- --> core/src/libs/connector/MultiSlotPort.rs:5:8
-  |
-5 | struct MultiSlotPort<T> {
-  |        ^^^^^^^^^^^^^
-  |
-  = note: `#[warn(dead_code)]` on by default
-
-warning: struct `MultiSlotPortReader` is never constructed
-  --> core/src/libs/connector/MultiSlotPort.rs:12:8
+warning: unused variable: `period_ms`
+  --> core/src/utilities/scheduling/RateMonotonicScheduler.rs:31:13
    |
-12 | struct MultiSlotPortReader<T> {
-   |        ^^^^^^^^^^^^^^^^^^^
-
-warning: associated items `new`, `writer`, and `reader` are never used
-  --> core/src/libs/connector/MultiSlotPort.rs:17:12
+31 |         let period_ms = period.as_millis() as u64;
+   |             ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_period_ms`
    |
-15 | impl<T> MultiSlotPort<T> {
-   | ------------------------ associated items in this implementation
-16 |     /// Create a new dataport with initial data
-17 |     pub fn new(size: usize) -> Self {
-   |            ^^^
+   = note: `#[warn(unused_variables)]` on by default
+
+warning: field `period_options` is never read
+   --> core/src/libs/component/BasicPeriodManager.rs:292:5
+    |
+286 | pub struct StrictPeriodManager {
+    |            ------------------- field in this struct
 ...
-24 |     pub fn writer(&self) -> MultiSlotPortWriter<T> {
-   |            ^^^^^^
-...
-31 |     pub fn reader(&self) -> MultiSlotPortReader<T> {
-   |            ^^^^^^
+292 |     period_options: RwLock<HashMap<String, Arc<Vec<Duration>>>>, // Cached period options
+    |     ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` on by default
 
-warning: method `force_push` is never used
-  --> core/src/libs/connector/MultiSlotPort.rs:56:8
+warning: field `max_period_threshold` is never read
+  --> core/src/utilities/scheduling/RateMonotonicScheduler.rs:10:5
    |
-55 | impl<T: std::fmt::Debug> MultiSlotPortWriter<T> {
-   | ----------------------------------------------- method in this implementation
-56 |     fn force_push(&self, new_data: T) {
-   |        ^^^^^^^^^^
-
-warning: method `read_queue` is never used
-  --> core/src/libs/connector/MultiSlotPort.rs:68:8
-   |
-62 | impl<T: std::fmt::Debug> MultiSlotPortReader<T> {
-   | ----------------------------------------------- method in this implementation
+6  | pub struct RateMonotonicScheduler {
+   |            ---------------------- field in this struct
 ...
-68 |     fn read_queue(&self) -> Option<T> {
-   |        ^^^^^^^^^^
+10 |     max_period_threshold: Duration,
+   |     ^^^^^^^^^^^^^^^^^^^^
 
-warning: module `BasicComponent` should have a snake case name
+warning: module `ActiveComponent` should have a snake case name
  --> core/src/libs/component/mod.rs:1:9
   |
-1 | pub mod BasicComponent;
-  |         ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `basic_component`
+1 | pub mod ActiveComponent;
+  |         ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `active_component`
   |
   = note: `#[warn(non_snake_case)]` on by default
 
-warning: module `ActiveComponent` should have a snake case name
+warning: module `BasicComponent` should have a snake case name
  --> core/src/libs/component/mod.rs:2:9
   |
-2 | pub mod ActiveComponent;
-  |         ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `active_component`
+2 | pub mod BasicComponent;
+  |         ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `basic_component`
 
-warning: module `PassiveComponent` should have a snake case name
+warning: module `BasicPeriodManager` should have a snake case name
  --> core/src/libs/component/mod.rs:3:9
   |
-3 | pub mod PassiveComponent;
+3 | pub mod BasicPeriodManager;
+  |         ^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `basic_period_manager`
+
+warning: module `PassiveComponent` should have a snake case name
+ --> core/src/libs/component/mod.rs:4:9
+  |
+4 | pub mod PassiveComponent;
   |         ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `passive_component`
+
+warning: module `PeriodManagementStrategy` should have a snake case name
+ --> core/src/libs/component/mod.rs:5:9
+  |
+5 | pub mod PeriodManagementStrategy;
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `period_management_strategy`
 
 warning: module `Context` should have a snake case name
  --> core/src/libs/context/mod.rs:1:9
@@ -132,10 +120,22 @@ warning: module `MultiThreadDeployer` should have a snake case name
 3 | pub mod MultiThreadDeployer;
   |         ^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `multi_thread_deployer`
 
-warning: module `SingleThreadDeployer` should have a snake case name
+warning: module `PreciseMultithreadDeployer` should have a snake case name
  --> core/src/utilities/deployer/mod.rs:4:9
   |
-4 | pub mod SingleThreadDeployer;
+4 | pub mod PreciseMultithreadDeployer;
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `precise_multithread_deployer`
+
+warning: module `ScheduledPreciseMultithreadDeployer` should have a snake case name
+ --> core/src/utilities/deployer/mod.rs:5:9
+  |
+5 | pub mod ScheduledPreciseMultithreadDeployer;
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `scheduled_precise_multithread_deployer`
+
+warning: module `SingleThreadDeployer` should have a snake case name
+ --> core/src/utilities/deployer/mod.rs:6:9
+  |
+6 | pub mod SingleThreadDeployer;
   |         ^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `single_thread_deployer`
 
 warning: unused `Result` that must be used
@@ -181,24 +181,36 @@ warning: module `BasicComponentReadWrite` should have a snake case name
 1 | pub mod BasicComponentReadWrite;
   |         ^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `basic_component_read_write`
 
-warning: `component_core` (lib) generated 24 warnings (run `cargo fix --lib -p component_core` to apply 2 suggestions)
+warning: module `SchedulingStrategy` should have a snake case name
+ --> core/src/utilities/scheduling/mod.rs:1:9
+  |
+1 | pub mod SchedulingStrategy;
+  |         ^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `scheduling_strategy`
+
+warning: module `RateMonotonicScheduler` should have a snake case name
+ --> core/src/utilities/scheduling/mod.rs:2:9
+  |
+2 | pub mod RateMonotonicScheduler;
+  |         ^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `rate_monotonic_scheduler`
+
+warning: `component_core` (lib) generated 27 warnings (run `cargo fix --lib -p component_core` to apply 2 suggestions)
 warning: unused import: `component_core::utilities::io::BasicComponentReadWrite::ComponentWriter`
  --> examples/flight_sys_multi_thread/src/components/AirDataSensor.rs:8:5
   |
-8 | use component_core::utilities::io::BasicComponentReadWrite::ComponentWrit...
+8 | use component_core::utilities::io::BasicComponentReadWrite::ComponentWriter;
   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   |
   = note: `#[warn(unused_imports)]` on by default
 
 warning: unused doc comment
-  --> examples/flight_sys_multi_thread/src/components/AirDataSensor.rs:42:9
+  --> examples/flight_sys_multi_thread/src/components/AirDataSensor.rs:46:9
    |
-42 | /         /**
-43 | |         custom run logic
-44 | |         */
+46 | /         /**
+47 | |         custom run logic
+48 | |         */
    | |__________^
-45 |           // updating attributes
-46 |           self.update();
+49 |           // updating attributes
+50 |           self.update();
    |           ------------- rustdoc does not generate documentation for expressions
    |
    = help: use `/* */` for a plain comment
@@ -207,8 +219,8 @@ warning: unused doc comment
 warning: unused imports: `DataPortReader`, `DataPortWriter`
  --> examples/flight_sys_multi_thread/src/components/ElevatorActuator.rs:4:49
   |
-4 | ...or::DataPort::{DataPortReader, DataPortWriter};
-  |                   ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+4 | use component_core::libs::connector::DataPort::{DataPortReader, DataPortWriter};
+  |                                                 ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
 
 warning: unused import: `StubManager`
  --> examples/flight_sys_multi_thread/src/components/ElevatorActuator.rs:7:41
@@ -219,8 +231,8 @@ warning: unused import: `StubManager`
 warning: unused import: `BasicStub::BasicStub`
   --> examples/flight_sys_multi_thread/src/components/ElevatorActuator.rs:10:62
    |
-10 | ...aucet::BasicFaucet, BasicStub::BasicStub};
-   |                        ^^^^^^^^^^^^^^^^^^^^
+10 | use component_core::libs::faucet::{BasicFaucet::BasicFaucet, BasicStub::BasicStub};
+   |                                                              ^^^^^^^^^^^^^^^^^^^^
 
 warning: unused import: `super::ElevatorActuator::ElevatorActuatorContext`
  --> examples/flight_sys_multi_thread/src/components/FlightController.rs:1:5
@@ -229,27 +241,27 @@ warning: unused import: `super::ElevatorActuator::ElevatorActuatorContext`
   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused doc comment
-   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:175:25
+   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:179:25
     |
-175 | /                         /**
-176 | |                          * Very important!!!!
-177 | |                          */
+179 | /                         /**
+180 | |                          * Very important!!!!
+181 | |                          */
     | |___________________________^
-178 |                           self.readchannel.reset();
+182 |                           self.readchannel.reset();
     |                           ------------------------ rustdoc does not generate documentation for expressions
     |
     = help: use `/* */` for a plain comment
 
 warning: unused doc comment
-   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:348:9
+   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:352:9
     |
-348 | /         /**
-349 | |          * sending the current information to the manual con...
-350 | |          * determined by rate and the flag
-351 | |          */
+352 | /         /**
+353 | |          * sending the current information to the manual controller,
+354 | |          * determined by rate and the flag
+355 | |          */
     | |___________^
-352 |           // get current time
-353 |           let current_time = current_time();
+356 |           // get current time
+357 |           let current_time = current_time();
     |           ---------------------------------- rustdoc does not generate documentation for statements
     |
     = help: use `/* */` for a plain comment
@@ -263,7 +275,7 @@ warning: unused import: `ClientHandler`
 warning: unused import: `BasicFaucet::BasicFaucet`
   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:16:36
    |
-16 | use component_core::libs::faucet::{BasicFaucet::BasicFaucet, Ba...
+16 | use component_core::libs::faucet::{BasicFaucet::BasicFaucet, BasicStub::BasicStub};
    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused import: `BufWriter`
@@ -279,13 +291,13 @@ warning: unused import: `std::sync::Arc`
    |     ^^^^^^^^^^^^^^
 
 warning: unused doc comment
-   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:116:25
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:120:25
     |
-116 | /                         /**
-117 | |                          * Very important!!!!
-118 | |                          */
+120 | /                         /**
+121 | |                          * Very important!!!!
+122 | |                          */
     | |___________________________^
-119 |                           self.readchannel.reset();
+123 |                           self.readchannel.reset();
     |                           ------------------------ rustdoc does not generate documentation for expressions
     |
     = help: use `/* */` for a plain comment
@@ -293,20 +305,20 @@ warning: unused doc comment
 warning: unused imports: `DataPortReader`, `DataPortWriter`
   --> examples/flight_sys_multi_thread/src/main.rs:12:59
    |
-12 | ...rt::{DataPort, DataPortReader, DataPortWriter};
-   |                   ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+12 | use component_core::libs::connector::DataPort::{DataPort, DataPortReader, DataPortWriter};
+   |                                                           ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
 
 warning: unused imports: `CallArgs`, `ReturnArgs`, `StubManager`
   --> examples/flight_sys_multi_thread/src/main.rs:14:25
    |
-14 | ...ager, CallArgs, ClientHandler, ReturnArgs, StubManager,
-   |          ^^^^^^^^                 ^^^^^^^^^^  ^^^^^^^^^^^
+14 |     create_new_manager, CallArgs, ClientHandler, ReturnArgs, StubManager,
+   |                         ^^^^^^^^                 ^^^^^^^^^^  ^^^^^^^^^^^
 
 warning: unused doc comment
   --> examples/flight_sys_multi_thread/src/main.rs:27:5
    |
 27 | /     /**
-28 | |      * note naming connection for all dataport connections or rpc connecti...
+28 | |      * note naming connection for all dataport connections or rpc connections:
 29 | |      * instance_name_connector_name
 30 | |      */
    | |_______^
@@ -323,98 +335,98 @@ warning: unused import: `Write`
    |                                                     ^^^^^
 
 warning: multiple patterns overlap on their endpoints
-  --> examples/flight_sys_multi_thread/src/components/AirDataSensor.rs:78:13
+  --> examples/flight_sys_multi_thread/src/components/AirDataSensor.rs:82:13
    |
-74 |             0..=5 => {
+78 |             0..=5 => {
    |             ----- this range overlaps on `5_u64`...
 ...
-78 |             5..=30 => {
+82 |             5..=30 => {
    |             ^^^^^^ ... with this range
    |
    = note: you likely meant to write mutually exclusive ranges
    = note: `#[warn(overlapping_range_endpoints)]` on by default
 
 warning: unused variable: `degree`
-   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:192:56
+   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:196:56
     |
-192 | ...er { degree } => {
-    |         ^^^^^^ help: try ignoring the field: `degree: _`
+196 |             ElevatorActuatorInterfaceCallArgs::Lower { degree } => {
+    |                                                        ^^^^^^ help: try ignoring the field: `degree: _`
     |
     = note: `#[warn(unused_variables)]` on by default
 
 warning: unused variable: `degree`
-   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:214:56
+   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:218:56
     |
-214 | ...se { degree } => {
-    |         ^^^^^^ help: try ignoring the field: `degree: _`
+218 |             ElevatorActuatorInterfaceCallArgs::Raise { degree } => {
+    |                                                        ^^^^^^ help: try ignoring the field: `degree: _`
 
 warning: unused variable: `rate`
-   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:132:58
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:136:58
     |
-132 | ...Rate { rate } => {
-    |           ^^^^ help: try ignoring the field: `rate: _`
+136 |             FlightControllerInterfaceCallArgs::SetRate { rate } => {
+    |                                                          ^^^^ help: try ignoring the field: `rate: _`
 
 warning: unused variable: `flag`
-   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:154:63
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:158:63
     |
-154 | ...play { flag } => {
-    |           ^^^^ help: try ignoring the field: `flag: _`
+158 |             FlightControllerInterfaceCallArgs::SetIfDisplay { flag } => {
+    |                                                               ^^^^ help: try ignoring the field: `flag: _`
 
 warning: unused variable: `e`
-   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:279:29
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:283:29
     |
-279 |                         Err(e) => {
+283 |                         Err(e) => {
     |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
 
 warning: unused variable: `e`
-   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:287:29
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:291:29
     |
-287 |                         Err(e) => {
+291 |                         Err(e) => {
     |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
 
 warning: unused variable: `e`
-   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:303:29
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:307:29
     |
-303 |                         Err(e) => {
+307 |                         Err(e) => {
     |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
 
 warning: unused variable: `e`
-   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:307:25
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:311:25
     |
-307 |                     Err(e) => {
+311 |                     Err(e) => {
     |                         ^ help: if this is intentional, prefix it with an underscore: `_e`
 
 warning: unused variable: `e`
-   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:319:29
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:323:29
     |
-319 |                         Err(e) => {
+323 |                         Err(e) => {
     |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
 
 warning: unused variable: `e`
-   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:323:25
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:327:25
     |
-323 |                     Err(e) => {
+327 |                     Err(e) => {
     |                         ^ help: if this is intentional, prefix it with an underscore: `_e`
 
 warning: unused variable: `e`
-   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:335:29
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:339:29
     |
-335 |                         Err(e) => {
+339 |                         Err(e) => {
     |                             ^ help: if this is intentional, prefix it with an underscore: `_e`
 
 warning: unused variable: `e`
-   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:339:25
+   --> examples/flight_sys_multi_thread/src/components/ManualControls.rs:343:25
     |
-339 |                     Err(e) => {
+343 |                     Err(e) => {
     |                         ^ help: if this is intentional, prefix it with an underscore: `_e`
 
 warning: associated constant `UNIT_INTERVAL` is never used
-   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:329:11
+   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:333:11
     |
-308 | impl FlightController {
+312 | impl FlightController {
     | --------------------- associated constant in this implementation
 ...
-329 |     const UNIT_INTERVAL: u8 = 30;
+333 |     const UNIT_INTERVAL: u8 = 30;
     |           ^^^^^^^^^^^^^
     |
     = note: `#[warn(dead_code)]` on by default
@@ -467,15 +479,15 @@ warning: module `ManualControls` should have a snake case name
   |         ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `manual_controls`
 
 warning: unused `Result` that must be used
-   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:361:9
+   --> examples/flight_sys_multi_thread/src/components/FlightController.rs:374:9
     |
-361 |         self.raise(adjusted_angle);
+374 |         self.raise(adjusted_angle);
     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
     = note: this `Result` may be an `Err` variant, which should be handled
 help: use `let _ = ...` to ignore the resulting value
     |
-361 |         let _ = self.raise(adjusted_angle);
+374 |         let _ = self.raise(adjusted_angle);
     |         +++++++
 
 warning: `flight_sys_multi_thread` (bin "flight_sys_multi_thread") generated 38 warnings (run `cargo fix --bin "flight_sys_multi_thread"` to apply 23 suggestions)
@@ -483,13 +495,14 @@ warning: `flight_sys_multi_thread` (bin "flight_sys_multi_thread") generated 38 
      Running `/home/deandu/CPOS/src/cpos-component/target/debug/flight_sys_multi_thread`
 Airdatase running!
 Actuator running!
-FlightController running!
-waiting for response from elevatoractuator
 current time: 1
 Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
 Airdatase running!
 Actuator running!
 handling request at index 0
+[FlightController] time=1, rate=2, if_display=true, will_send=false
 waiting for response from elevatoractuator
 Manual Control running!
 current time: 2
@@ -500,125 +513,132 @@ degree raised
 Manual Control running!
 current time: 3
 Airdatase running!
-Actuator running!
 FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=3, rate=2, if_display=true, will_send=false
 waiting for response from elevatoractuator
 Manual Control running!
 current time: 4
 Airdatase running!
 Actuator running!
 handling request at index 0
+degree raised
 Manual Control running!
-waiting for response from elevatoractuator
 current time: 5
 Airdatase running!
 Actuator running!
-handling request at index 0
-degree raised
 Manual Control running!
-current time: 6
-Airdatase running!
-Actuator running!
 FlightController running!
 waiting for response from elevatoractuator
-current time: 7
-Manual Control running!
+current time: 6
+waiting for response from elevatoractuator
 Airdatase running!
 Actuator running!
 handling request at index 0
+[FlightController] time=6, rate=2, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
+Manual Control running!
+current time: 7
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
 current time: 8
 Manual Control running!
-Airdatase running!
 Actuator running!
+FlightController running!
 handling request at index 0
-degree raised
+waiting for response from elevatoractuator
+Airdatase running!
 current time: 9
 Manual Control running!
-Airdatase running!
 Actuator running!
-FlightController running!
-waiting for response from elevatoractuator
 current time: 10
-Manual Control running!
-Actuator running!
 handling request at index 0
+[FlightController] time=10, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
 Airdatase running!
-current time: 11
 Manual Control running!
+current time: 11
 Actuator running!
 handling request at index 0
 degree raised
 Airdatase running!
-current time: 12
 Manual Control running!
-Actuator running!
+current time: 12
 Airdatase running!
-current time: 13
+Actuator running!
 FlightController running!
 waiting for response from elevatoractuator
 Manual Control running!
-waiting for response from elevatoractuator
-current time: 14
+current time: 13
 Actuator running!
-handling request at index 1
 handling request at index 0
-Airdatase running!
+[FlightController] time=13, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
+Airdatase running!
 Manual Control running!
 Actuator running!
 handling request at index 0
 degree raised
+Airdatase running!
+current time: 14
+Manual Control running!
+Actuator running!
+FlightController running!
 Airdatase running!
 current time: 15
+waiting for response from elevatoractuator
 Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=15, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 Airdatase running!
+waiting for response from elevatoractuator
 current time: 16
-FlightController running!
-Actuator running!
-waiting for response from elevatoractuator
-handling request at index 0
-waiting for response from elevatoractuator
 Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
 current time: 17
+Manual Control running!
 Airdatase running!
 Actuator running!
-handling request at index 0
-degree raised
-Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
 current time: 18
+Manual Control running!
 Airdatase running!
-FlightController running!
-waiting for response from elevatoractuator
 Actuator running!
 handling request at index 0
+[FlightController] time=18, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
-Manual Control running!
 current time: 19
+Manual Control running!
 Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
-Manual Control running!
-Airdatase running!
 current time: 20
-FlightController running!
-waiting for response from elevatoractuator
-Actuator running!
-handling request at index 0
-waiting for response from elevatoractuator
 Manual Control running!
 Airdatase running!
-current time: 21
 Actuator running!
-handling request at index 0
-degree raised
-Manual Control running!
 FlightController running!
 waiting for response from elevatoractuator
+current time: 21
+Manual Control running!
 Actuator running!
 handling request at index 0
+[FlightController] time=21, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
 Airdatase running!
 current time: 22
@@ -626,269 +646,293 @@ Manual Control running!
 Actuator running!
 handling request at index 0
 degree raised
-current time: 23
 Airdatase running!
+current time: 23
 Manual Control running!
 Actuator running!
+Airdatase running!
 FlightController running!
 waiting for response from elevatoractuator
 current time: 24
-Airdatase running!
 Manual Control running!
-current time: 25
-Airdatase running!
 Actuator running!
 handling request at index 0
+[FlightController] time=24, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
+Airdatase running!
+current time: 25
 Manual Control running!
-current time: 26
 Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
+current time: 26
 Manual Control running!
 Airdatase running!
 FlightController running!
 waiting for response from elevatoractuator
 Actuator running!
 handling request at index 0
-current time: 27
+[FlightController] time=26, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
+current time: 27
 Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
-Airdatase running!
 current time: 28
 Manual Control running!
-waiting for response from elevatoractuator
-FlightController running!
-waiting for response from elevatoractuator
 Airdatase running!
 Actuator running!
-handling request at index 0
-handling request at index 1
+FlightController running!
 waiting for response from elevatoractuator
 current time: 29
 Manual Control running!
 Airdatase running!
 Actuator running!
 handling request at index 0
-degree raised
+[FlightController] time=29, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 30
 Manual Control running!
-FlightController running!
-waiting for response from elevatoractuator
+Airdatase running!
 Actuator running!
 handling request at index 0
-Airdatase running!
-waiting for response from elevatoractuator
+degree raised
 current time: 31
 Manual Control running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=31, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 32
+Manual Control running!
 Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
-Manual Control running!
 current time: 33
+Manual Control running!
 Actuator running!
 FlightController running!
-Airdatase running!
 waiting for response from elevatoractuator
-Manual Control running!
+Airdatase running!
 current time: 34
-Airdatase running!
-Actuator running!
-handling request at index 0
-waiting for response from elevatoractuator
 Manual Control running!
 Airdatase running!
 Actuator running!
 handling request at index 0
-degree raised
+[FlightController] time=34, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 35
 Manual Control running!
-Airdatase running!
-Actuator running!
 current time: 36
-FlightController running!
-waiting for response from elevatoractuator
-Manual Control running!
-Airdatase running!
 Actuator running!
 handling request at index 0
-waiting for response from elevatoractuator
+degree raised
+Airdatase running!
+Manual Control running!
 current time: 37
-Manual Control running!
+Actuator running!
 Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 38
+Actuator running!
+handling request at index 0
+[FlightController] time=38, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 39
 Actuator running!
 handling request at index 0
 degree raised
-current time: 38
+Airdatase running!
 Manual Control running!
 FlightController running!
 waiting for response from elevatoractuator
-Airdatase running!
 Actuator running!
 handling request at index 0
-current time: 39
+[FlightController] time=40, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
-Manual Control running!
 Airdatase running!
-Actuator running!
-handling request at index 0
-degree raised
 current time: 40
 Manual Control running!
 Airdatase running!
 Actuator running!
-FlightController running!
-waiting for response from elevatoractuator
+handling request at index 0
+degree raised
 current time: 41
 Manual Control running!
+Airdatase running!
 Actuator running!
-handling request at index 0
+FlightController running!
 waiting for response from elevatoractuator
 current time: 42
-Airdatase running!
 Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
-degree raised
-Airdatase running!
+[FlightController] time=42, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 43
 Manual Control running!
+Airdatase running!
 Actuator running!
+handling request at index 0
+degree raised
 current time: 44
-Airdatase running!
-FlightController running!
-waiting for response from elevatoractuator
 Manual Control running!
 Actuator running!
-handling request at index 0
-waiting for response from elevatoractuator
-Airdatase running!
 current time: 45
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
 Manual Control running!
 Actuator running!
 handling request at index 0
-degree raised
-Airdatase running!
+[FlightController] time=46, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 46
-Manual Control running!
-Actuator running!
 Airdatase running!
-FlightController running!
-waiting for response from elevatoractuator
+Manual Control running!
 current time: 47
-Manual Control running!
 Actuator running!
 handling request at index 0
-waiting for response from elevatoractuator
+degree raised
 Airdatase running!
+Manual Control running!
+Actuator running!
 current time: 48
-Manual Control running!
-Actuator running!
-handling request at index 0
-degree raised
+FlightController running!
+waiting for response from elevatoractuator
 Airdatase running!
+Manual Control running!
 current time: 49
-Manual Control running!
-FlightController running!
-waiting for response from elevatoractuator
 Actuator running!
 handling request at index 0
-Airdatase running!
+[FlightController] time=49, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
 current time: 50
-Manual Control running!
-Actuator running!
-handling request at index 0
-degree raised
 Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
 current time: 51
-Manual Control running!
-FlightController running!
-waiting for response from elevatoractuator
+Airdatase running!
 Actuator running!
 handling request at index 0
-Airdatase running!
+[FlightController] time=51, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
+Manual Control running!
 current time: 52
-Manual Control running!
 Actuator running!
 handling request at index 0
 degree raised
 Airdatase running!
+Manual Control running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 1
 current time: 53
-Manual Control running!
+Airdatase running!
 FlightController running!
 waiting for response from elevatoractuator
+Manual Control running!
+current time: 54
 Actuator running!
 handling request at index 0
+[FlightController] time=54, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+Airdatase running!
 waiting for response from elevatoractuator
-Airdatase running!
-current time: 54
 Manual Control running!
-Airdatase running!
+current time: 55
 Actuator running!
 handling request at index 0
 degree raised
-current time: 55
-Manual Control running!
 Airdatase running!
+Manual Control running!
 FlightController running!
-Actuator running!
 waiting for response from elevatoractuator
+Airdatase running!
 current time: 56
+Actuator running!
 handling request at index 0
+[FlightController] time=56, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
 Manual Control running!
 current time: 57
-Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
-Manual Control running!
-FlightController running!
-waiting for response from elevatoractuator
 Airdatase running!
-Actuator running!
-handling request at index 0
-waiting for response from elevatoractuator
+Manual Control running!
 current time: 58
-Manual Control running!
+FlightController running!
+Airdatase running!
+waiting for response from elevatoractuator
 Actuator running!
 handling request at index 0
-degree raised
+[FlightController] time=58, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
 Airdatase running!
 current time: 59
-Manual Control running!
 Actuator running!
-Airdatase running!
-FlightController running!
-waiting for response from elevatoractuator
-current time: 60
+handling request at index 0
+degree raised
 Manual Control running!
+FlightController running!
 waiting for response from elevatoractuator
 Actuator running!
 handling request at index 0
-handling request at index 1
-waiting for response from elevatoractuator
-current time: 61
+[FlightController] time=59, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 Airdatase running!
+current time: 60
+waiting for response from elevatoractuator
 Manual Control running!
 Actuator running!
 handling request at index 0
 degree raised
-current time: 62
 Airdatase running!
+current time: 61
 Manual Control running!
+Airdatase running!
+Actuator running!
 FlightController running!
 waiting for response from elevatoractuator
+current time: 62
+Manual Control running!
 Actuator running!
 handling request at index 0
+[FlightController] time=62, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
 current time: 63
 Airdatase running!
@@ -899,415 +943,461 @@ degree raised
 current time: 64
 Airdatase running!
 Manual Control running!
+Actuator running!
+current time: 65
 FlightController running!
 waiting for response from elevatoractuator
-Actuator running!
-handling request at index 0
-waiting for response from elevatoractuator
-current time: 65
 Airdatase running!
 Manual Control running!
 Actuator running!
 handling request at index 0
-degree raised
+[FlightController] time=65, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 66
 Airdatase running!
 Manual Control running!
-FlightController running!
+Actuator running!
+handling request at index 0
+Airdatase running!
 current time: 67
-waiting for response from elevatoractuator
-Actuator running!
-handling request at index 0
-waiting for response from elevatoractuator
-Airdatase running!
-Manual Control running!
-Actuator running!
-handling request at index 0
 degree raised
-current time: 68
-Airdatase running!
 Manual Control running!
+Airdatase running!
+Actuator running!
+current time: 68
 FlightController running!
 waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
+[FlightController] time=68, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
 current time: 69
-Airdatase running!
 Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
-Airdatase running!
 current time: 70
 Manual Control running!
-FlightController running!
-waiting for response from elevatoractuator
-Actuator running!
-handling request at index 0
-waiting for response from elevatoractuator
 Airdatase running!
 current time: 71
-Manual Control running!
-Actuator running!
-handling request at index 0
-degree raised
-Airdatase running!
-current time: 72
-Manual Control running!
-waiting for response from elevatoractuator
 Actuator running!
 FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+waiting for response from elevatoractuator
+Airdatase running!
+Actuator running!
+handling request at index 1
+current time: 72
 handling request at index 0
+[FlightController] time=72, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
 Airdatase running!
 current time: 73
-waiting for response from elevatoractuator
-Manual Control running!
 Actuator running!
 handling request at index 0
-waiting for response from elevatoractuator
+degree raised
+Manual Control running!
 Airdatase running!
 current time: 74
-Manual Control running!
 Actuator running!
-handling request at index 0
-degree raised
-Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
 current time: 75
-Manual Control running!
-waiting for response from elevatoractuator
 Airdatase running!
 Actuator running!
+handling request at index 0
+[FlightController] time=75, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
 current time: 76
-FlightController running!
+Airdatase running!
+Actuator running!
 handling request at index 0
-waiting for response from elevatoractuator
+degree raised
 Manual Control running!
+Airdatase running!
+Actuator running!
 current time: 77
-Airdatase running!
-Actuator running!
-handling request at index 0
+FlightController running!
 waiting for response from elevatoractuator
 Manual Control running!
 Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=77, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 78
+Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
-Manual Control running!
-Airdatase running!
-FlightController running!
-waiting for response from elevatoractuator
 current time: 79
-Actuator running!
-handling request at index 0
-waiting for response from elevatoractuator
 Manual Control running!
 Airdatase running!
-current time: 80
-Actuator running!
-handling request at index 0
-degree raised
-Manual Control running!
 Actuator running!
 FlightController running!
 waiting for response from elevatoractuator
+current time: 80
+Manual Control running!
 Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=80, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 81
 Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
-waiting for response from elevatoractuator
-Airdatase running!
+degree raised
 current time: 82
 Manual Control running!
-Actuator running!
-handling request at index 0
-degree raised
-current time: 83
 Airdatase running!
-Manual Control running!
 FlightController running!
 waiting for response from elevatoractuator
 Actuator running!
 handling request at index 0
+[FlightController] time=82, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
-current time: 84
-Airdatase running!
+current time: 83
 Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
+current time: 84
+Manual Control running!
 Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+handling request at index 0
+[FlightController] time=85, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 85
 Manual Control running!
-waiting for response from elevatoractuator
-Actuator running!
-current time: 86
-FlightController running!
-handling request at index 0
-waiting for response from elevatoractuator
 Airdatase running!
-Manual Control running!
-current time: 87
-Actuator running!
-handling request at index 0
-waiting for response from elevatoractuator
-Airdatase running!
-Manual Control running!
-current time: 88
 Actuator running!
 handling request at index 0
 degree raised
-Airdatase running!
+current time: 86
 Manual Control running!
+Airdatase running!
 FlightController running!
 waiting for response from elevatoractuator
 Actuator running!
 handling request at index 0
-current time: 89
+[FlightController] time=86, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
-Airdatase running!
+current time: 87
 Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 88
+Manual Control running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=89, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 89
+Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
 current time: 90
-Airdatase running!
 Manual Control running!
+Airdatase running!
 FlightController running!
 waiting for response from elevatoractuator
 Actuator running!
 handling request at index 0
-current time: 91
+[FlightController] time=91, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
-Airdatase running!
+current time: 91
 Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
 current time: 92
-Airdatase running!
 Manual Control running!
+Airdatase running!
 Actuator running!
 FlightController running!
 waiting for response from elevatoractuator
 current time: 93
-Airdatase running!
 Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
-waiting for response from elevatoractuator
 current time: 94
-Airdatase running!
+[FlightController] time=94, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 Manual Control running!
+Airdatase running!
+current time: 95
 Actuator running!
 handling request at index 0
 degree raised
-current time: 95
-Airdatase running!
 Manual Control running!
+Airdatase running!
 Actuator running!
 current time: 96
 FlightController running!
 waiting for response from elevatoractuator
-Airdatase running!
 Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=96, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 97
+Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
-waiting for response from elevatoractuator
-Airdatase running!
-Manual Control running!
+degree raised
 current time: 98
+Manual Control running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
 Actuator running!
 handling request at index 0
-degree raised
-Airdatase running!
-Manual Control running!
+[FlightController] time=98, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 99
-Actuator running!
-FlightController running!
-waiting for response from elevatoractuator
-Airdatase running!
 Manual Control running!
-current time: 100
-Actuator running!
-handling request at index 0
-waiting for response from elevatoractuator
 Airdatase running!
-Manual Control running!
-current time: 101
 Actuator running!
 handling request at index 0
 degree raised
-Airdatase running!
+current time: 100
 Manual Control running!
-current time: 102
-Actuator running!
+Airdatase running!
 FlightController running!
 waiting for response from elevatoractuator
-Airdatase running!
-Manual Control running!
 Actuator running!
 handling request at index 0
+[FlightController] time=101, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 101
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 102
+Manual Control running!
+Airdatase running!
+Actuator running!
+FlightController running!
 waiting for response from elevatoractuator
 current time: 103
-Airdatase running!
 Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=103, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 104
+Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
-Airdatase running!
-Manual Control running!
 current time: 105
+Manual Control running!
+Airdatase running!
 FlightController running!
 waiting for response from elevatoractuator
 Actuator running!
 handling request at index 0
+[FlightController] time=105, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
-Airdatase running!
-Manual Control running!
 current time: 106
+Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
-Airdatase running!
-Manual Control running!
 current time: 107
+Manual Control running!
+Airdatase running!
 Actuator running!
 FlightController running!
 waiting for response from elevatoractuator
-Airdatase running!
-Manual Control running!
 current time: 108
+Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
+[FlightController] time=108, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
-Airdatase running!
+current time: 109
 Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
-current time: 109
-Airdatase running!
-Manual Control running!
-Actuator running!
 current time: 110
+Manual Control running!
+Airdatase running!
 FlightController running!
 waiting for response from elevatoractuator
-Airdatase running!
-Manual Control running!
 Actuator running!
 handling request at index 0
+[FlightController] time=110, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
 current time: 111
-Airdatase running!
 Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
 current time: 112
-Airdatase running!
 Manual Control running!
+Airdatase running!
 Actuator running!
 FlightController running!
 waiting for response from elevatoractuator
 current time: 113
-Airdatase running!
 Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
+[FlightController] time=113, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
 current time: 114
-Airdatase running!
 Manual Control running!
+Airdatase running!
 Actuator running!
+handling request at index 0
+degree raised
 current time: 115
-Airdatase running!
-handling request at index 0
-degree raised
 Manual Control running!
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
 current time: 116
-Airdatase running!
-Actuator running!
-FlightController running!
-waiting for response from elevatoractuator
 Manual Control running!
 Actuator running!
 handling request at index 0
+[FlightController] time=116, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
+Airdatase running!
 current time: 117
-Airdatase running!
 Manual Control running!
 Actuator running!
 handling request at index 0
 degree raised
-current time: 118
 Airdatase running!
+current time: 118
 Manual Control running!
+Actuator running!
+Airdatase running!
 FlightController running!
 waiting for response from elevatoractuator
-Actuator running!
-handling request at index 0
 current time: 119
-Airdatase running!
-waiting for response from elevatoractuator
 Manual Control running!
+Airdatase running!
 Actuator running!
 handling request at index 0
-Airdatase running!
+[FlightController] time=119, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
 current time: 120
-degree raised
 Manual Control running!
-Actuator running!
 Airdatase running!
 current time: 121
-FlightController running!
-waiting for response from elevatoractuator
-Manual Control running!
-Actuator running!
-handling request at index 0
-waiting for response from elevatoractuator
-Airdatase running!
-current time: 122
-Manual Control running!
 Actuator running!
 handling request at index 0
 degree raised
+Manual Control running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 122
+Actuator running!
+handling request at index 0
+[FlightController] time=122, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
 current time: 123
 Airdatase running!
-Manual Control running!
-Actuator running!
-FlightController running!
-waiting for response from elevatoractuator
-Airdatase running!
-current time: 124
-Manual Control running!
-Actuator running!
-handling request at index 0
-waiting for response from elevatoractuator
-Airdatase running!
-current time: 125
-Manual Control running!
 Actuator running!
 handling request at index 0
 degree raised
-Airdatase running!
-current time: 126
 Manual Control running!
+current time: 124
+Airdatase running!
 Actuator running!
 FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 125
+Actuator running!
+handling request at index 0
+[FlightController] time=125, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 Airdatase running!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 126
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+Actuator running!
+FlightController running!
 waiting for response from elevatoractuator
 current time: 127
 Manual Control running!
+current time: 128
 Actuator running!
 handling request at index 0
+[FlightController] time=128, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
 Airdatase running!
-current time: 128
 Manual Control running!
 Actuator running!
 handling request at index 0
@@ -1315,95 +1405,2169 @@ degree raised
 current time: 129
 Airdatase running!
 Manual Control running!
+current time: 130
 FlightController running!
 waiting for response from elevatoractuator
-current time: 130
+Airdatase running!
 Actuator running!
 handling request at index 0
-Airdatase running!
+[FlightController] time=130, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
 Manual Control running!
 current time: 131
+Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
-Airdatase running!
 Manual Control running!
 current time: 132
-Actuator running!
 Airdatase running!
+Actuator running!
 FlightController running!
 waiting for response from elevatoractuator
 Manual Control running!
 current time: 133
+Airdatase running!
 Actuator running!
 handling request at index 0
+[FlightController] time=133, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
-Airdatase running!
 Manual Control running!
 current time: 134
+Airdatase running!
 Actuator running!
 handling request at index 0
 degree raised
-Airdatase running!
 Manual Control running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
 current time: 135
 Actuator running!
-FlightController running!
+handling request at index 0
+[FlightController] time=135, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
-Airdatase running!
 Manual Control running!
+Airdatase running!
+current time: 136
 Actuator running!
 handling request at index 0
-waiting for response from elevatoractuator
-current time: 136
-Airdatase running!
+degree raised
 Manual Control running!
+Airdatase running!
 current time: 137
 Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+Airdatase running!
+[FlightController] time=137, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 138
+Manual Control running!
+Actuator running!
 handling request at index 0
 degree raised
+current time: 139
 Airdatase running!
 Manual Control running!
-current time: 138
 Actuator running!
+current time: 140
 FlightController running!
 waiting for response from elevatoractuator
 Airdatase running!
 Manual Control running!
 Actuator running!
 handling request at index 0
+[FlightController] time=141, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
-Airdatase running!
-current time: 139
-Manual Control running!
-Airdatase running!
-Actuator running!
-handling request at index 0
-degree raised
-current time: 140
-Manual Control running!
 current time: 141
 Airdatase running!
+Manual Control running!
+current time: 142
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 143
+Airdatase running!
 Actuator running!
 FlightController running!
 waiting for response from elevatoractuator
 Manual Control running!
+current time: 144
 Airdatase running!
-current time: 142
 Actuator running!
 handling request at index 0
+[FlightController] time=144, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
 Manual Control running!
 Airdatase running!
-current time: 143
+current time: 145
 Actuator running!
 handling request at index 0
 degree raised
 Manual Control running!
 Airdatase running!
-current time: 144
+current time: 146
 Actuator running!
 FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=146, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 147
+Manual Control running!
+current time: 148
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 149
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=149, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 150
+Manual Control running!
+FlightController running!
+Actuator running!
+Airdatase running!
+handling request at index 0
+current time: 151
+waiting for response from elevatoractuator
+[FlightController] time=151, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 152
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 153
+Actuator running!
+handling request at index 0
+[FlightController] time=153, rate=1, if_display=true, will_send=true
+Airdatase running!
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 154
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 155
+Actuator running!
+handling request at index 0
+[FlightController] time=155, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 156
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 157
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 158
+Actuator running!
+handling request at index 0
+[FlightController] time=158, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 159
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 160
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=160, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+Airdatase running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 161
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 162
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=162, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 163
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 164
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=164, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 165
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 166
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 167
+Actuator running!
+handling request at index 0
+Airdatase running!
+[FlightController] time=167, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 168
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 169
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 170
+Actuator running!
+handling request at index 0
+[FlightController] time=170, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 171
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 172
+Actuator running!
+handling request at index 0
+[FlightController] time=172, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 173
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 174
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=175, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 175
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 176
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 177
+Actuator running!
+handling request at index 0
+[FlightController] time=177, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 178
+Airdatase running!
+Manual Control running!
+current time: 179
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=179, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 180
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 181
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=181, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 182
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 183
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 184
+Actuator running!
+handling request at index 0
+[FlightController] time=184, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 185
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 186
+FlightController running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+[FlightController] time=186, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 187
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+FlightController running!
+current time: 188
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+[FlightController] time=188, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 189
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 190
+Airdatase running!
+Manual Control running!
+Actuator running!
+current time: 191
+handling request at index 0
+[FlightController] time=191, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 192
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 193
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=193, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+current time: 194
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 195
+Manual Control running!
+FlightController running!
+current time: 196
+waiting for response from elevatoractuator
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=196, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 197
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 198
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 199
+Actuator running!
+handling request at index 0
+[FlightController] time=199, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 200
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+Actuator running!
+current time: 201
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=201, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 202
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 203
+Airdatase running!
+Manual Control running!
+Actuator running!
+current time: 204
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=204, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 205
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 206
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=206, rate=1, if_display=true, will_send=true
+current time: 207
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 208
+Airdatase running!
+Manual Control running!
+Actuator running!
+current time: 209
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=209, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 210
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 211
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 212
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=212, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+current time: 213
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 214
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 215
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=216, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 216
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 217
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 218
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=218, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 219
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 220
+Airdatase running!
+Manual Control running!
+Actuator running!
+current time: 221
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=221, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 222
+Airdatase running!
+Manual Control running!
+current time: 223
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 224
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=224, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 225
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 226
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 227
+Actuator running!
+handling request at index 0
+[FlightController] time=227, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 228
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=228, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+current time: 229
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 230
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 231
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=231, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+Airdatase running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 232
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 233
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=233, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 234
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 235
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 236
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=236, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 237
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 238
+Actuator running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 239
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=239, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 240
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 241
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 242
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=242, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 243
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 244
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=245, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 245
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 246
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 247
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=247, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 248
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 249
+Airdatase running!
+Manual Control running!
+Actuator running!
+current time: 250
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=250, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 251
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 252
+Airdatase running!
+Manual Control running!
+Actuator running!
+current time: 253
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=254, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 254
+Airdatase running!
+Manual Control running!
+current time: 255
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Actuator running!
+current time: 256
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=256, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+current time: 257
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 258
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=259, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 259
+Manual Control running!
+Airdatase running!
+current time: 260
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 261
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=261, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 262
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+Actuator running!
+current time: 263
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=264, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 264
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 265
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 266
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=266, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 267
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+Airdatase running!
+current time: 268
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=269, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 269
+Airdatase running!
+Manual Control running!
+current time: 270
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+Actuator running!
+current time: 271
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=271, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 272
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 273
+Manual Control running!
+Actuator running!
+current time: 274
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 275
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=275, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 276
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 277
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 278
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=278, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 279
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 280
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=280, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 281
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 282
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 283
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=283, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 284
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 285
+Airdatase running!
+FlightController running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+[FlightController] time=285, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 286
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 287
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 288
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=288, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 289
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 290
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=290, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 291
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 292
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 293
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=293, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 294
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 295
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 296
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=296, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 297
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 298
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 299
+Actuator running!
+handling request at index 0
+[FlightController] time=299, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 300
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 301
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=301, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 302
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 303
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=303, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 304
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 305
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 306
+Actuator running!
+handling request at index 0
+[FlightController] time=306, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 307
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 308
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=308, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 309
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 310
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=310, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 311
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 312
+Actuator running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 313
+Actuator running!
+handling request at index 0
+Airdatase running!
+[FlightController] time=313, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 314
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+Actuator running!
+current time: 315
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=315, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 316
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 317
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 318
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=318, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 319
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 320
+Manual Control running!
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 321
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=321, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 322
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 323
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 324
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=324, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 325
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 326
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 327
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=327, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 328
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 329
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=329, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 330
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 331
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=331, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 332
+Airdatase running!
+Manual Control running!
+Airdatase running!
+current time: 333
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 334
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=334, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 335
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 336
+FlightController running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+[FlightController] time=336, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 337
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 338
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=338, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 339
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 340
+Actuator running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=341, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 341
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 342
+Airdatase running!
+Manual Control running!
+Actuator running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 343
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=343, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 344
+Manual Control running!
+Airdatase running!
+current time: 345
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 346
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 347
+Actuator running!
+handling request at index 0
+[FlightController] time=347, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 348
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 349
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=349, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 350
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 351
+Actuator running!
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 352
+Actuator running!
+handling request at index 0
+Airdatase running!
+[FlightController] time=352, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 353
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 354
+FlightController running!
+Actuator running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 355
+Actuator running!
+handling request at index 0
+[FlightController] time=355, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+Airdatase running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 356
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=357, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+current time: 357
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 358
+Airdatase running!
+Manual Control running!
+Actuator running!
+current time: 359
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=360, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 360
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 361
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=361, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 362
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 363
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+current time: 364
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=364, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 365
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 366
+Airdatase running!
+Manual Control running!
+FlightController running!
+Actuator running!
+waiting for response from elevatoractuator
+current time: 367
+handling request at index 0
+[FlightController] time=367, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 368
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 369
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=369, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 370
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+Actuator running!
+current time: 371
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 372
+Actuator running!
+handling request at index 0
+[FlightController] time=372, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 373
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 374
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=374, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 375
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 376
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=376, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 377
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 378
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=378, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 379
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 380
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 381
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=381, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 382
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 383
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=383, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 384
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 385
+Airdatase running!
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=385, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 386
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 387
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 388
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=388, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 389
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 390
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 391
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=391, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 392
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 393
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 394
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=394, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 395
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 396
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 397
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=397, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 398
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+current time: 399
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 400
+Actuator running!
+handling request at index 0
+[FlightController] time=400, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 401
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 402
+FlightController running!
+Actuator running!
+handling request at index 0
+waiting for response from elevatoractuator
+[FlightController] time=402, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+Airdatase running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 403
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 404
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 405
+Actuator running!
+handling request at index 0
+[FlightController] time=405, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 406
+Airdatase running!
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 407
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=407, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 408
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 409
+Manual Control running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 410
+Manual Control running!
+Actuator running!
+handling request at index 0
+[FlightController] time=410, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+current time: 411
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 412
+Manual Control running!
+FlightController running!
+current time: 413
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=413, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+Airdatase running!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 414
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 415
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 416
+Actuator running!
+handling request at index 0
+Airdatase running!
+[FlightController] time=416, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+current time: 417
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 418
+Actuator running!
+handling request at index 0
+[FlightController] time=418, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 419
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 420
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 421
+Actuator running!
+handling request at index 0
+[FlightController] time=421, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+current time: 422
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+Manual Control running!
+current time: 423
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Manual Control running!
+Airdatase running!
+current time: 424
+Actuator running!
+handling request at index 0
+[FlightController] time=424, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 425
+Manual Control running!
+Airdatase running!
+Actuator running!
+FlightController running!
+waiting for response from elevatoractuator
+current time: 426
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=426, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 427
+Manual Control running!
+Actuator running!
+handling request at index 0
+degree raised
+Airdatase running!
+current time: 428
+Manual Control running!
+FlightController running!
+waiting for response from elevatoractuator
+Airdatase running!
+Actuator running!
+handling request at index 0
+[FlightController] time=428, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+current time: 429
+Manual Control running!
+Airdatase running!
+Actuator running!
+handling request at index 0
+degree raised
+current time: 430
+Manual Control running!
+Airdatase running!
+current time: 431
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=431, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
+waiting for response from elevatoractuator
+Manual Control running!
+Airdatase running!
+current time: 432
+Actuator running!
+handling request at index 0
+degree raised
+Manual Control running!
+Airdatase running!
+current time: 433
+FlightController running!
+waiting for response from elevatoractuator
+Actuator running!
+handling request at index 0
+[FlightController] time=433, rate=1, if_display=true, will_send=true
+[FlightController] Sending display update!
 waiting for response from elevatoractuator
 Manual Control running!

@@ -36,7 +36,7 @@ pub struct ManualControls {
 // stubs
 
 pub struct FlightDisplayInterfaceStub {
-    message_buf_reader: DataPortReader<[char; 30]>,
+    message_buf_reader: DataPortReader<[char; 50]>,
 }
 
 trait FlightControllerInterfaceStub {
@@ -50,7 +50,7 @@ pub struct ManualControlsContext<'a> {
     pub filename: String,
     pub actuator:
         StubManager<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs>,
-    pub message_buf: &'a DataPort<[char; 30]>,
+    pub message_buf: &'a DataPort<[char; 50]>,
     pub control:
         StubManager<FlightControllerInterfaceCallArgs, FlightControllerInterfaceResultArgs>,
 }
@@ -58,7 +58,11 @@ pub struct ManualControlsContext<'a> {
 // trait implementation
 impl<'a> Context for ManualControlsContext<'a> {}
 
-impl BasicComponent for ManualControls {}
+impl BasicComponent for ManualControls {
+    fn get_component_name(&self) -> String {
+        "ManualControls".to_string()
+    }
+}
 
 // stub implementations
 

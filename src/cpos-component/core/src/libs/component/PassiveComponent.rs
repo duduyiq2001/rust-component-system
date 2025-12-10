@@ -1,8 +1,8 @@
 use super::BasicComponent::BasicComponent;
 /**
- * 
- * 
- * 
+ *
+ *
+ *
 use std::sync::{Arc, Mutex};
 
 fn main() {
@@ -32,6 +32,4 @@ fn main() {
 
  */
 
-pub trait PassiveComponent: BasicComponent {
-    
-}
+pub trait PassiveComponent: BasicComponent {}

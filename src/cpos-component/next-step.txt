@@ -1,0 +1,58 @@
+1. for centralized version, have each component a sorted list of periods that they can accept, the cen tral period manager iterate through all the combinations
+mission control, dynamoically adding and removing components
+configuration manager need to ask for a possible combination.
+2. for decentralized protocol, implement a decentralized algorithm.
+
+
+
+                     a new period change request comes in
+				|
+				|
+			       \ /
+				|
+		         run find harmonic period algo(because that can bump the utilization upper bound to 1)                           /     \
+			      /       \
+			exist	     not exist
+			/               \
+		       /   		 \
+		calc utilization 	  \
+		for each entry in the 	   \	
+		target set( [Tmin, Tmax],m  \ 
+		, and pick the highest       \
+		that's still under 1	      \
+					calculate the new total util ization
+					and compare it with n(2^{1/n}-1)
+3. algo for discrete period values
+	1. sort the period list for each component
+	2. sort the components by the lowest allowed period
+	sources = []
+	3. for component 0 to i
+		multiplier_List = Integer_of(Ti+1min/Timax, Ti+1max/Timin)
+		for a in multiplier_List
+			harmonic_zone = a*Ti[Duration] merge_join Ti+1[Duration]
+			sources[i].add({a, harmonic_zone})
+	4. for all in sources[0] , calculate total utilization and pick the lowest 		 	
+		
+	time complexity:
+		component: n
+		on average period list length:k
+		average muliplier range: e
+ 		klog(k) + nlogn + n*e*(2k) + cn 
+	space:
+	     n* average num of harmonic zones per period  
+		
+[2,5,10] [6,8,10,16] [9,14,18]
+01: a [1,.. 8]
+	1  [10]
+	2  [10]
+	3  [6, n ...]
+	4  [8]
+	5  [10]
+	6  []
+	7  []
+	8  [16]
+12: a [1, 3]
+	1 []
+	2 []
+	3 [18,n, ..]  	
+  		

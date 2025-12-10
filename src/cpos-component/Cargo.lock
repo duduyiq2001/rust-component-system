@@ -91,6 +91,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0a5c400df2834b80a4c3327b3aad3a4c4cd4de0629063962b03235697506a28"
 
 [[package]]
+name = "flight_sys_ascii_art"
+version = "0.1.0"
+dependencies = [
+ "component_core",
+]
+
+[[package]]
 name = "flight_sys_multi_thread"
 version = "0.1.0"
 dependencies = [
@@ -324,6 +331,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rms_periods"
+version = "0.1.0"
+dependencies = [
+ "component_core",
+]
+
+[[package]]
 name = "rustc-demangle"
 version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -367,6 +381,13 @@ checksum = "c970269d99b64e60ec3bd6ad27270092a5394c4e309314b18ae3fe575695fbe8"
 dependencies = [
  "libc",
  "windows-sys",
+]
+
+[[package]]
+name = "strict_rms_periods"
+version = "0.1.0"
+dependencies = [
+ "component_core",
 ]
 
 [[package]]

@@ -2,14 +2,16 @@ use crate::utilities::io::BasicComponentReadWrite::ComponentWriter;
 use crossbeam_queue::ArrayQueue;
 use std::sync::Arc;
 
-struct MultiSlotPort<T> {
-    queue: Arc<ArrayQueue<T>>,
-}
-struct MultiSlotPortWriter<T> {
+pub struct MultiSlotPort<T> {
     queue: Arc<ArrayQueue<T>>,
 }
 
-struct MultiSlotPortReader<T> {
+#[derive(Clone)]
+pub struct MultiSlotPortWriter<T> {
+    queue: Arc<ArrayQueue<T>>,
+}
+
+pub struct MultiSlotPortReader<T> {
     queue: Arc<ArrayQueue<T>>,
 }
 impl<T> MultiSlotPort<T> {
@@ -53,7 +55,7 @@ impl<T: std::fmt::Debug> ComponentWriter<T> for MultiSlotPortWriter<T> {
     }
 }
 impl<T: std::fmt::Debug> MultiSlotPortWriter<T> {
-    fn force_push(&self, new_data: T) {
+    pub fn force_push(&self, new_data: T) {
         self.queue.force_push(new_data);
         eprintln!("data successfully force pushed!");
     }
@@ -61,20 +63,15 @@ impl<T: std::fmt::Debug> MultiSlotPortWriter<T> {
 
 impl<T: std::fmt::Debug> MultiSlotPortReader<T> {
     /**
-     * enforce that previous data has to be read,
-     * before new data can be written to
-     * effectively consumes the data
+     * Read from the queue (consumes the data)
      */
-    fn read_queue(&self) -> Option<T> {
+    pub fn read_queue(&self) -> Option<T> {
         match self.queue.pop() {
             Some(data) => {
                 eprintln!("data {:?} successfully popped", data);
-                return Some(data);
+                Some(data)
             }
-            None => {
-                eprintln!("queue is empty");
-                return None;
-            }
+            None => None,
         }
     }
 }

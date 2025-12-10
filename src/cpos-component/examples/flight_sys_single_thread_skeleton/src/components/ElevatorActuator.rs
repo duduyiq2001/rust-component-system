@@ -79,7 +79,7 @@ impl
         ElevatorActuator,
     > for ClientHandler<ElevatorActuatorInterfaceCallArgs, ElevatorActuatorInterfaceResultArgs>
 {
-    fn handle(&mut self, reader: usize, writer: usize, parent: &mut ElevatorActuator) {
+    fn handle(&self, reader: usize, writer: usize, parent: &mut ElevatorActuator) {
         // match on reader
 
         let readerport = &self.readchannels[reader];
@@ -118,7 +118,11 @@ impl
     }
 }
 
-impl BasicComponent for ElevatorActuator {}
+impl BasicComponent for ElevatorActuator {
+    fn get_component_name(&self) -> String {
+        "ElevatorActuator".to_string()
+    }
+}
 impl ActiveComponent for ElevatorActuator {
     // curstom implementation
     fn run(&mut self) -> Result<(), u8> {

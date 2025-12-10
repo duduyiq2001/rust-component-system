@@ -1,9 +1,8 @@
 use component_core::libs::component::{
-    ActiveComponent::ActiveComponent,
-    BasicComponent::BasicComponent,
+    ActiveComponent::ActiveComponent, BasicComponent::BasicComponent,
 };
+use component_core::libs::connector::DataPort::{DataPort, DataPortWriter};
 use component_core::libs::context::Context::Context;
-use component_core::libs::connector::DataPort::{ DataPort, DataPortWriter };
 use component_core::libs::faucet::BasicFaucet::BasicFaucet;
 // attribute struct
 pub struct AirDataSensor {
@@ -33,7 +32,11 @@ impl BasicFaucet for AirDataSensorInterface {}
 
 impl<'a> Context for AirDataSensorContext<'a> {}
 
-impl BasicComponent for AirDataSensor {}
+impl BasicComponent for AirDataSensor {
+    fn get_component_name(&self) -> String {
+        "AirDataSensor".to_string()
+    }
+}
 impl ActiveComponent for AirDataSensor {
     // curstom implementation
     fn run(&mut self) -> Result<(), u8> {

@@ -34,7 +34,11 @@ impl BasicFaucet for AirDataSensorInterface {}
 
 impl<'a> Context for AirDataSensorContext<'a> {}
 
-impl BasicComponent for AirDataSensor {}
+impl BasicComponent for AirDataSensor {
+    fn get_component_name(&self) -> String {
+        "AirDataSensor".to_string()
+    }
+}
 const TIME_BLOCK: u64 = 30;
 impl ActiveComponent for AirDataSensor {
     // curstom implementation
