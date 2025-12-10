@@ -1,8 +1,37 @@
-**/target/*
-**/.vscode/*
-**/error.txt/*
+# Build artifacts
+**/target/
 
+# IDE settings
+**/.vscode/
+**/.idea/
+
+# Log files
+**/error.txt
+*.log
+**/*.log
+logs/
+**/logs/
+
+# Vim swap files
 *.swp
 *.swn
+*.swo
+.sw[a-z]
+
+# Test outputs
+test_outputs/
+
+# Temporary files
+*.tmp
+*.bak
+*~
+
 # Claude Code local settings
 .claude/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Cargo lock for libraries (optional - keep for binaries)
+# Cargo.lock
